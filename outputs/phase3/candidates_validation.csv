@@ -1,0 +1,5 @@
+candidate,description,validation_macro_f1,validation_accuracy,seconds_per_prediction_cpu,model_size_mb,needs_paid_api,note
+tfidf_lr,Team Phase 2a baseline: word TF-IDF (last message + conversation) + logistic regression,0.3576,0.4854,0.001,1.4,False,
+twitter_roberta_frozen_lr,Frozen Twitter-RoBERTa embeddings of the last message + logistic regression (idea: Aseel Salameh),0.3447,0.3883,0.0307,499.0,False,
+twitter_roberta_finetuned,Twitter-RoBERTa fine-tuned end to end on last message + earlier conversation (idea: Khurram Shafique),0.5032,0.5243,0.0759,502.2,False,best of epochs 1-6 (epoch 4)
+claude_zero_shot,"Claude Opus 5.5, zero-shot, team prompt, one API call per conversation",0.4719,0.4951,2.34,0.0,True,about 1309 input + 82 output tokens per call

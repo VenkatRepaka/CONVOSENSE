@@ -1,0 +1,8 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "prompt": "baselines/llm/prompt.txt (batch reply format removed)",
+  "shots": 0,
+  "structured_output": "JSON schema with the five tone names",
+  "items": "every validation and test conversation, one API call each"
+}
