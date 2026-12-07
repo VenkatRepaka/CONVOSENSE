@@ -249,3 +249,6 @@ annotator_packages_overlap/shared_items.jsonl
 outputs/ground_truth_majority_vote.csv
 outputs/ground_truth_weighted_vote.csv
 outputs/adjudication_disagreements.csv
+
+# Phase 3: per-conversation errors of every run (intermediate file, holds the test labels)
+outputs/phase3/test_item_errors.csv

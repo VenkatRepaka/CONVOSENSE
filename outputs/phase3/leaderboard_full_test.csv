@@ -1,0 +1,28 @@
+participant,type,run_id,description,test_items_scored,macro_f1_full_test,accuracy_full_test,macro_f1_public,macro_f1_private,source
+Team 9 (host),host_model,llm-claude,"Phase 3 LLM baseline: Claude Opus 5.5 zero-shot with our guideline prompt, through the API",101.0,0.5406,0.5545,0.541,0.5304,scored from the prediction file
+Khurram Shafique,participant,run4,"Mean of the class probabilities of run1, run2 and run3",,,,0.3905,0.508,Kaggle score export (no prediction file)
+William Elder,participant,run1,"TF-IDF + logistic regression, with context",,,,0.351,0.4879,Kaggle score export (no prediction file)
+Khurram Shafique,participant,run2,"MPNet embeddings (last message + conversation), MLP",,,,0.4039,0.4844,Kaggle score export (no prediction file)
+Team 9 (host),host_model,final-model,Our final model: Twitter-RoBERTa sentiment model fine-tuned on train + validation (the model in the app),101.0,0.461,0.4455,0.443,0.4723,scored from the prediction file
+Team 9 (host),host_model,tfidf-lr,Baseline: TF-IDF + logistic regression (on Kaggle as Group 9_logistic_regression),101.0,0.4284,0.4653,0.3981,0.4628,scored from the prediction file
+Elijah Zinsli,participant,run3,"RoBERTa-large fine-tuned, with context, refit on train + validation",,,,0.4619,0.4562,Kaggle score export (no prediction file)
+Khurram Shafique,participant,run3,"Twitter-RoBERTa sentiment model, fine-tuned end to end",,,,0.475,0.4539,Kaggle score export (no prediction file)
+Aseel Salameh,participant,run2,Frozen Twitter-RoBERTa features + small neural network,,,,0.2987,0.4539,Kaggle score export (no prediction file)
+Ian Slackta,participant,run2,"MPNet embeddings (last message + conversation), MLP",,,,0.4091,0.4538,Kaggle score export (no prediction file)
+Team 9 (host),host_model,llm-gpt5,"Phase 2a LLM baseline: GPT-5 zero-shot, pasted into ChatGPT, 50 of the 101 test conversations",50.0,0.4472,0.46,,,scored from the prediction file
+Jaqueline Marroquin,participant,run1,BERT features + balanced logistic regression,,,,0.2734,0.4284,Kaggle score export (no prediction file)
+Daud Jan,participant,run1,TF-IDF (words and word pairs) + logistic regression on the full conversation,,,,0.3183,0.4114,Kaggle score export (no prediction file)
+Aseel Salameh,participant,run3,Frozen Twitter-RoBERTa features + logistic regression,,,,0.4361,0.4108,Kaggle score export (no prediction file)
+Cross Pui,participant,run3,"MiniLM embeddings + MLP, last message only",,,,0.366,0.4084,Kaggle score export (no prediction file)
+Elijah Zinsli,participant,run2,"BERT-base fine-tuned, with context, 6 epochs",,,,0.3294,0.3957,Kaggle score export (no prediction file)
+Aseel Salameh,participant,run1,TF-IDF word and character counts + logistic regression,,,,0.3119,0.3841,Kaggle score export (no prediction file)
+Rafat Saeed,participant,run5,"Character TF-IDF + balanced logistic regression, with conversation context",,,,0.3949,0.3654,Kaggle score export (no prediction file)
+Ian Slackta,participant,run1,"Character TF-IDF on last message and conversation, logistic regression",,,,0.3746,0.342,Kaggle score export (no prediction file)
+Khurram Shafique,participant,run1,"TF-IDF word + character n-grams with conversation context, logistic regression",,,,0.2882,0.3308,Kaggle score export (no prediction file)
+Elijah Zinsli,participant,run1,"BERT-base fine-tuned, with context, 4 epochs",,,,0.3876,0.3227,Kaggle score export (no prediction file)
+Luke Stemmerich,participant,run1,TF-IDF + regularized logistic regression,,,,0.2723,0.2962,Kaggle score export (no prediction file)
+Bradley Moore,participant,CST-T,"BERT features + neural network (128, 32)",,,,0.223,0.1848,Kaggle score export (no prediction file)
+Bradley Moore,participant,CST-T2,"BERT features + neural network (256, 64)",,,,0.2478,0.1811,Kaggle score export (no prediction file)
+Bradley Moore,participant,CST-T3,"BERT features + neural network (384, 96)",,,,0.2143,0.1734,Kaggle score export (no prediction file)
+Team 9 (host),host_baseline,random,"Baseline: uniform random guess, seed 3 (on Kaggle as Group 9_dummy_baseline)",101.0,0.2076,0.2079,0.2664,0.1476,scored from the prediction file
+Team 9 (host),host_baseline,majority,Baseline: always predicts Frustrated or complaining,101.0,0.1194,0.4257,0.1183,0.1205,scored from the prediction file

@@ -1,0 +1,28 @@
+participant,type,run_id,description,file,kaggle_public,kaggle_private,submitted
+Khurram Shafique,participant,run1,"TF-IDF word + character n-grams with conversation context, logistic regression",,0.28819,0.33082,2026-11-24
+Khurram Shafique,participant,run2,"MPNet embeddings (last message + conversation), MLP",,0.40390,0.48443,2026-11-24
+Khurram Shafique,participant,run3,"Twitter-RoBERTa sentiment model, fine-tuned end to end",,0.47500,0.45393,2026-11-24
+Khurram Shafique,participant,run4,"Mean of the class probabilities of run1, run2 and run3",,0.39051,0.50797,2026-11-24
+William Elder,participant,run1,"TF-IDF + logistic regression, with context",,0.35102,0.48789,2026-11-24
+Elijah Zinsli,participant,run1,"BERT-base fine-tuned, with context, 4 epochs",,0.38762,0.32270,2026-11-21
+Elijah Zinsli,participant,run2,"BERT-base fine-tuned, with context, 6 epochs",,0.32940,0.39574,2026-11-21
+Elijah Zinsli,participant,run3,"RoBERTa-large fine-tuned, with context, refit on train + validation",,0.46187,0.45619,2026-11-21
+Ian Slackta,participant,run1,"Character TF-IDF on last message and conversation, logistic regression",,0.37455,0.34197,2026-11-20
+Ian Slackta,participant,run2,"MPNet embeddings (last message + conversation), MLP",,0.40908,0.45375,2026-11-20
+Jaqueline Marroquin,participant,run1,"BERT features + balanced logistic regression",,0.27338,0.42843,2026-11-24
+Daud Jan,participant,run1,"TF-IDF (words and word pairs) + logistic regression on the full conversation",,0.31833,0.41140,2026-11-14
+Aseel Salameh,participant,run1,"TF-IDF word and character counts + logistic regression",,0.31190,0.38408,2026-11-26
+Aseel Salameh,participant,run2,"Frozen Twitter-RoBERTa features + small neural network",,0.29872,0.45392,2026-11-26
+Aseel Salameh,participant,run3,"Frozen Twitter-RoBERTa features + logistic regression",,0.43613,0.41082,2026-11-26
+Cross Pui,participant,run3,"MiniLM embeddings + MLP, last message only",,0.36597,0.40842,2026-11-24
+Rafat Saeed,participant,run5,"Character TF-IDF + balanced logistic regression, with conversation context",,0.39489,0.36541,2026-11-24
+Luke Stemmerich,participant,run1,"TF-IDF + regularized logistic regression",,0.27226,0.29625,2026-11-25
+Bradley Moore,participant,CST-T,"BERT features + neural network (128, 32)",,0.22297,0.18476,2026-11-18
+Bradley Moore,participant,CST-T2,"BERT features + neural network (256, 64)",,0.24778,0.18111,2026-11-18
+Bradley Moore,participant,CST-T3,"BERT features + neural network (384, 96)",,0.21429,0.17343,2026-11-18
+Team 9 (host),host_baseline,majority,"Baseline: always predicts Frustrated or complaining",competition/submissions/majority_baseline.csv,,,
+Team 9 (host),host_baseline,random,"Baseline: uniform random guess, seed 3 (on Kaggle as Group 9_dummy_baseline)",competition/submissions/random_baseline.csv,0.26636,0.14760,2026-11-05
+Team 9 (host),host_model,tfidf-lr,"Baseline: TF-IDF + logistic regression (on Kaggle as Group 9_logistic_regression)",competition/submissions/logistic_regression.csv,0.39808,0.46278,2026-11-05
+Team 9 (host),host_model,llm-gpt5,"Phase 2a LLM baseline: GPT-5 zero-shot, pasted into ChatGPT, 50 of the 101 test conversations",baselines/llm/predictions.csv,,,
+Team 9 (host),host_model,llm-claude,"Phase 3 LLM baseline: Claude Opus 5.5 zero-shot with our guideline prompt, through the API",baselines/llm_claude/predictions_test.csv,,,
+Team 9 (host),host_model,final-model,"Our final model: Twitter-RoBERTa sentiment model fine-tuned on train + validation (the model in the app)",competition/phase3/submissions/team9_twitter_roberta_finetuned.csv,,,

@@ -1,20 +1,29 @@
-"""Score every submitted run on the full test set and build the leaderboard.
+"""Score every submitted run on the test set and build the leaderboard.
 
 Inputs:
 
 * ``--solution``: the Kaggle answer key (``id,label,Usage``; ``Usage`` is
   ``Public`` or ``Private``). Kept out of git.
-* ``--runs``: a CSV with one row per submitted run and the columns
-  ``participant,run_id,description,file``. ``file`` is the submission CSV
-  (``id,label``), relative to the repository root.
+* ``--runs``: a CSV with one row per run and the columns
+  ``participant,type,run_id,description,file,kaggle_public,kaggle_private,submitted``.
 
-Our own baselines and models are listed in the same runs file, with
-``participant`` set to ``Team 9 (host)``.
+  * ``type`` is ``participant``, ``host_model`` (a trained or prompted model of
+    ours) or ``host_baseline`` (majority and random).
+  * ``file`` is the submission CSV (``id,label``; the label is a number from 1
+    to 5 or a tone name), relative to the repository root. It may be empty.
+  * ``kaggle_public`` and ``kaggle_private`` are the scores Kaggle computed for
+    the run (from the host's "all scores" export). They may be empty.
 
-Writes ``outputs/phase3/leaderboard_full_test.csv`` (macro F1 on all 101 test
-conversations, plus the public and private halves and accuracy) and
-``outputs/phase3/test_item_errors.csv`` (for every test conversation, how many
-participant runs got it wrong), which ``error_analysis.py`` reads.
+For a run with a file, the script computes macro F1 on all test conversations
+the file covers, on the public and private halves, and accuracy, and checks
+the two halves against Kaggle's numbers. For a run without a file, only
+Kaggle's two scores are available: macro F1 on the full test set cannot be
+derived from the two halves, so that column stays empty.
+
+Writes ``outputs/phase3/leaderboard_full_test.csv``, the same table as Markdown
+(``leaderboard_full_test.md``, pasted into the README and the dataset card) and
+``outputs/phase3/test_item_errors.csv`` (for every test conversation, which
+runs with a file got it wrong), which ``error_analysis.py`` reads.
 
 Run from the repository root::
 
@@ -25,30 +34,55 @@ Run from the repository root::
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "app"))
+from convosense_tone import LABELS  # noqa: E402
+
 OUT_DIR = REPO_ROOT / "outputs" / "phase3"
-HOST = "Team 9 (host)"
+NAME_TO_ID = {name: str(i) for i, name in enumerate(LABELS, start=1)}
+TOLERANCE = 2e-5  # Kaggle's exports are truncated to five decimals
 
 
-def read_submission(path: Path, ids: pd.Series) -> pd.Series:
+def read_submission(path: Path) -> pd.Series:
+    """Return the predicted label (1 to 5) for every id in the file."""
     sub = pd.read_csv(path, dtype=str)
     sub.columns = [c.strip().lower() for c in sub.columns]
     if not {"id", "label"} <= set(sub.columns):
         raise ValueError(f"{path} must have id and label columns, has {list(sub.columns)}")
-    sub = sub.drop_duplicates("id").set_index("id")["label"].str.strip()
-    missing = set(ids) - set(sub.index)
-    if missing:
-        raise ValueError(f"{path} is missing {len(missing)} test ids")
-    return sub.reindex(ids).astype(float).astype(int)
+    labels = sub.drop_duplicates("id").set_index("id")["label"].str.strip().replace(NAME_TO_ID)
+    return labels.astype(float).astype(int)
 
 
 def macro_f1(y_true, y_pred) -> float:
     return f1_score(y_true, y_pred, labels=[1, 2, 3, 4, 5], average="macro", zero_division=0)
+
+
+def as_float(text: str) -> float | None:
+    return float(text) if text.strip() else None
+
+
+def to_markdown(board: pd.DataFrame, n_test: int) -> str:
+    def score(value) -> str:
+        return "" if pd.isna(value) else f"{value:.3f}"
+
+    lines = ["| Participant | Run | Approach | Public (50) | Private (51) | Full test (101) |",
+             "| --- | --- | --- | ---: | ---: | ---: |"]
+    for row in board.itertuples():
+        full = score(row.macro_f1_full_test)
+        if full and row.test_items_scored != n_test:
+            full += f" (on {int(row.test_items_scored)})"
+        cells = [row.participant, row.run_id, row.description, score(row.macro_f1_public),
+                 score(row.macro_f1_private), full]
+        if row.type != "participant":
+            cells = [f"*{c}*" if c else "" for c in cells]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -57,36 +91,64 @@ def main() -> None:
     parser.add_argument("--runs", type=Path, required=True)
     args = parser.parse_args()
 
-    solution = pd.read_csv(args.solution, dtype=str)
-    ids, y = solution["id"], solution["label"].astype(int).to_numpy()
-    public = (solution["Usage"] == "Public").to_numpy()
+    solution = pd.read_csv(args.solution, dtype=str).set_index("id")
+    gold = solution["label"].astype(int)
+    public_ids = set(solution.index[solution["Usage"] == "Public"])
     runs = pd.read_csv(args.runs, dtype=str, keep_default_na=False)
 
-    rows, wrong = [], pd.DataFrame({"id": ids, "label": y})
+    rows, wrong = [], pd.DataFrame({"id": gold.index, "label": gold.to_numpy()})
     for run in runs.itertuples():
-        pred = read_submission(REPO_ROOT / run.file, ids).to_numpy()
-        rows.append({
-            "participant": run.participant, "run_id": run.run_id, "description": run.description,
-            "macro_f1_full_test": macro_f1(y, pred),
-            "macro_f1_public": macro_f1(y[public], pred[public]),
-            "macro_f1_private": macro_f1(y[~public], pred[~public]),
-            "accuracy_full_test": accuracy_score(y, pred),
-        })
-        wrong[f"{run.participant} | {run.run_id}"] = (pred != y).astype(int)
+        row = {
+            "participant": run.participant, "type": run.type, "run_id": run.run_id,
+            "description": run.description, "test_items_scored": None,
+            "macro_f1_full_test": None, "accuracy_full_test": None,
+            "macro_f1_public": as_float(run.kaggle_public), "macro_f1_private": as_float(run.kaggle_private),
+            "source": "Kaggle score export (no prediction file)",
+        }
+        if run.file:
+            pred = read_submission(REPO_ROOT / run.file)
+            unknown = set(pred.index) - set(gold.index)
+            if unknown:
+                raise ValueError(f"{run.file} has {len(unknown)} ids that are not test ids")
+            y = gold.reindex(pred.index)
+            row["test_items_scored"] = len(pred)
+            row["macro_f1_full_test"] = macro_f1(y, pred)
+            row["accuracy_full_test"] = accuracy_score(y, pred)
+            row["source"] = "scored from the prediction file"
+            if len(pred) == len(gold):
+                is_public = pred.index.isin(public_ids)
+                halves = {"macro_f1_public": macro_f1(y[is_public], pred[is_public]),
+                          "macro_f1_private": macro_f1(y[~is_public], pred[~is_public])}
+                for name, value in halves.items():
+                    if row[name] is not None and abs(row[name] - value) > TOLERANCE:
+                        raise ValueError(f"{run.participant} {run.run_id}: {name} is {value:.5f} from the file "
+                                         f"but {row[name]:.5f} on Kaggle. Is this the file that was submitted?")
+                    row[name] = value
+                column = f"{run.type} | {run.participant} | {run.run_id}"
+                wrong[column] = (pred.reindex(gold.index).to_numpy() != gold.to_numpy()).astype(int)
+        rows.append(row)
 
-    board = pd.DataFrame(rows).sort_values("macro_f1_full_test", ascending=False).reset_index(drop=True)
-    board.insert(0, "rank", range(1, len(board) + 1))
+    board = pd.DataFrame(rows)
+    full_test = board["test_items_scored"] == len(gold)
+    complete = bool(full_test[board["type"] == "participant"].all())
+    # Rank on the full test set once every participant run has a prediction file. Until then, rank on
+    # the private half, which is the ranking Kaggle published and is available for every Kaggle run.
+    sort_key = "macro_f1_full_test" if complete else "macro_f1_private"
+    board["_key"] = board[sort_key].where(board[sort_key].notna(), board["macro_f1_full_test"])
+    board = board.sort_values("_key", ascending=False).drop(columns="_key").reset_index(drop=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     board.round(4).to_csv(OUT_DIR / "leaderboard_full_test.csv", index=False)
+    (OUT_DIR / "leaderboard_full_test.md").write_text(to_markdown(board, len(gold)), encoding="utf-8", newline="\n")
 
-    participant_cols = [c for c in wrong.columns[2:] if not c.startswith(HOST)]
-    wrong["participant_runs"] = len(participant_cols)
-    wrong["participant_runs_wrong"] = wrong[participant_cols].sum(axis=1)
-    wrong["share_wrong"] = wrong["participant_runs_wrong"] / max(1, len(participant_cols))
+    for kind in ("participant", "host_model"):
+        cols = [c for c in wrong.columns[2:] if c.startswith(f"{kind} | ")]
+        wrong[f"{kind}_runs"] = len(cols)
+        wrong[f"{kind}_runs_wrong"] = wrong[cols].sum(axis=1) if cols else 0
     wrong.to_csv(OUT_DIR / "test_item_errors.csv", index=False)
 
-    pd.set_option("display.width", 200)
-    print(board.drop(columns=["description"]).round(3).to_string(index=False))
+    pd.set_option("display.width", 220)
+    print(f"Sorted by {sort_key}.")
+    print(board.drop(columns=["description", "source", "type"]).round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
