@@ -59,6 +59,7 @@ classes are imbalanced: always guessing "Frustrated" gets 43% accuracy but only 
 | `last_customer_message` | string | The customer's last turn (or last run of consecutive customer turns). The label describes this text |
 | `label` | int | Tone number, 1 to 5 (see the table above) |
 | `tone` | string | Tone name for `label` |
+| `leaderboard` | string | For test conversations, the Kaggle half they were scored in: `public` or `private`. `none` for train and validation |
 
 Preprocessing applied to the text: `@mentions` removed, links replaced by `[link]` and images by `[image]`,
 agent sign-offs such as `^AJ` removed, HTML entities decoded, and Spanish turns machine-translated to English.

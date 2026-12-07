@@ -80,11 +80,14 @@ def upload_dataset(api: HfApi, private: bool, solution_csv: Path) -> None:
         tmp = Path(tmp)
         for split in ["train", "validation", "test"]:
             df = pd.read_csv(participant / f"{split}.csv", dtype=str, keep_default_na=False)
+            # Every split needs the same columns, or the Hub cannot load them as one dataset.
+            df["leaderboard"] = "none"
             if split == "test":
                 df["label"] = [LABELS[int(solution.loc[i, "label"]) - 1] for i in df["id"]]
                 df["leaderboard"] = [solution.loc[i, "Usage"].lower() for i in df["id"]]
             df.insert(df.columns.get_loc("label"), "tone", df["label"])
             df["label"] = [LABELS.index(t) + 1 for t in df["tone"]]
+            df = df[["id", "conversation", "last_customer_message", "label", "tone", "leaderboard"]]
             df.to_csv(tmp / f"{split}.csv", index=False)
         shutil.copy2(REPO_ROOT / "docs" / "dataset_card.md", tmp / "README.md")
         shutil.copy2(REPO_ROOT / "Customer Tone Annotation Guidelines.md", tmp / "annotation_guidelines.md")
