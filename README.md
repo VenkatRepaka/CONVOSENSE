@@ -11,7 +11,7 @@ ARI 410/510 project, Team 9 (Venkat Repaka, Vishnu, Roshkrishna Ranjith), Univer
 | --- | --- |
 | **Try the system** (web app and API) | https://convosense-tone-404093821594.us-central1.run.app |
 | **Model** and model card | https://huggingface.co/Lucifix/convosense-tone-roberta ([card in this repo](docs/model_card.md)) |
-| **Dataset** and dataset card | [docs/dataset_card.md](docs/dataset_card.md); data files in [competition/participant/](competition/participant/) |
+| **Dataset** and dataset card | https://huggingface.co/datasets/Lucifix/convosense-customer-tone, all three splits with labels ([card in this repo](docs/dataset_card.md)) |
 | **Annotation guidelines** | [Customer Tone Annotation Guidelines.md](Customer%20Tone%20Annotation%20Guidelines.md) |
 | **Code** | this repository: [app/](app/) (the system), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
 | **How the data was built** | [docs/data_pipeline.md](docs/data_pipeline.md), [docs/ground_truth_method.md](docs/ground_truth_method.md) |
@@ -167,8 +167,8 @@ flowchart TD
   the Hugging Face Hub with [Transformers](https://huggingface.co/docs/transformers) and PyTorch (CPU). It is
   [`cardiffnlp/twitter-roberta-base-sentiment-latest`](https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest)
   fine-tuned on our data. Details are in the [model card](docs/model_card.md).
-- **Data:** the ConvoSense dataset, 506 labeled conversations (302 train, 103 validation, 101 test). Details are
-  in the [dataset card](docs/dataset_card.md).
+- **Data:** the [ConvoSense dataset](https://huggingface.co/datasets/Lucifix/convosense-customer-tone), 506 labeled
+  conversations (302 train, 103 validation, 101 test). Details are in the [dataset card](docs/dataset_card.md).
 - **Hosting:** Google Cloud Run, built from [app/Dockerfile](app/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
   instance always running and at most 2.
 - **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 0.5 to 0.7 seconds
