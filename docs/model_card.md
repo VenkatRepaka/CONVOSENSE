@@ -28,8 +28,9 @@ It is [`cardiffnlp/twitter-roberta-base-sentiment-latest`](https://huggingface.c
 classification head, fine-tuned end to end on the [ConvoSense dataset](https://huggingface.co/datasets/Lucifix/convosense-customer-tone).
 
 - **Developed by:** ARI 410/510 Team 9, University of Michigan-Flint (Fall 2026)
-- **Approach credit:** fine-tuning this particular Twitter sentiment model end to end was the approach with
-  the best public-leaderboard score in our Kaggle competition, by **Khurram Shafique** (Phase 2b run3). **Aseel Salameh** also showed
+- **Approach credit:** fine-tuning this particular Twitter sentiment model end to end was the best
+  participant run in our Kaggle competition (0.464 macro F1 on the full test set), by **Khurram Shafique**
+  (Phase 2b run3). **Aseel Salameh** also showed
   that this model's tweet-trained representations beat general-purpose sentence encoders on our data. We
   retrained it ourselves with our own code; see "Training" for what we changed.
 - **Code:** https://github.com/VenkatRepaka/CONVOSENSE (branch `phase3`, `src/phase3/train_tone_model.py`)

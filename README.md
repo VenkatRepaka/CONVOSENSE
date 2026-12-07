@@ -179,90 +179,91 @@ flowchart TD
 ### Results of our competition
 
 Eleven classmates entered our Kaggle competition ("Customer Support Tone Classification", macro F1) and
-submitted 21 runs. The table lists every run, together with our own baselines and models (in italics). All
-scores are macro F1 on the test set: the public half (50 conversations), the private half (51) and the full
-set (101). Rows are ordered by the private score, which is the final ranking Kaggle published.
+submitted 21 runs. The table lists every run, together with our own baselines and models (in italics),
+ordered by macro F1 on the **full test set** (101 conversations). The last two columns are the public half
+(50 conversations) and the private half (51) that Kaggle showed.
 
-| Participant | Run | Approach | Public (50) | Private (51) | Full test (101) |
+| Participant | Run | Approach | Full test (101) | Public (50) | Private (51) |
 | --- | --- | --- | ---: | ---: | ---: |
-| *Team 9 (host)* | *llm-claude* | *Phase 3 LLM baseline: Claude Opus 5.5 zero-shot with our guideline prompt, through the API* | *0.541* | *0.530* | *0.541* |
-| Khurram Shafique | run4 | Mean of the class probabilities of run1, run2 and run3 | 0.391 | 0.508 |  |
-| William Elder | run1 | TF-IDF + logistic regression, with context | 0.351 | 0.488 |  |
-| Khurram Shafique | run2 | MPNet embeddings (last message + conversation), MLP | 0.404 | 0.484 |  |
-| *Team 9 (host)* | *final-model* | *Our final model: Twitter-RoBERTa sentiment model fine-tuned on train + validation (the model in the app)* | *0.443* | *0.472* | *0.461* |
-| *Team 9 (host)* | *tfidf-lr* | *Baseline: TF-IDF + logistic regression (on Kaggle as Group 9_logistic_regression)* | *0.398* | *0.463* | *0.428* |
-| Elijah Zinsli | run3 | RoBERTa-large fine-tuned, with context, refit on train + validation | 0.462 | 0.456 |  |
-| Khurram Shafique | run3 | Twitter-RoBERTa sentiment model, fine-tuned end to end | 0.475 | 0.454 |  |
-| Aseel Salameh | run2 | Frozen Twitter-RoBERTa features + small neural network | 0.299 | 0.454 |  |
-| Ian Slackta | run2 | MPNet embeddings (last message + conversation), MLP | 0.409 | 0.454 |  |
-| *Team 9 (host)* | *llm-gpt5* | *Phase 2a LLM baseline: GPT-5 zero-shot, pasted into ChatGPT, 50 of the 101 test conversations* |  |  | *0.447 (on 50)* |
-| Jaqueline Marroquin | run1 | BERT features + balanced logistic regression | 0.273 | 0.428 |  |
-| Daud Jan | run1 | TF-IDF (words and word pairs) + logistic regression on the full conversation | 0.318 | 0.411 |  |
-| Aseel Salameh | run3 | Frozen Twitter-RoBERTa features + logistic regression | 0.436 | 0.411 |  |
-| Cross Pui | run3 | MiniLM embeddings + MLP, last message only | 0.366 | 0.408 |  |
-| Elijah Zinsli | run2 | BERT-base fine-tuned, with context, 6 epochs | 0.329 | 0.396 |  |
-| Aseel Salameh | run1 | TF-IDF word and character counts + logistic regression | 0.312 | 0.384 |  |
-| Rafat Saeed | run5 | Character TF-IDF + balanced logistic regression, with conversation context | 0.395 | 0.365 |  |
-| Ian Slackta | run1 | Character TF-IDF on last message and conversation, logistic regression | 0.375 | 0.342 |  |
-| Khurram Shafique | run1 | TF-IDF word + character n-grams with conversation context, logistic regression | 0.288 | 0.331 |  |
-| Elijah Zinsli | run1 | BERT-base fine-tuned, with context, 4 epochs | 0.388 | 0.323 |  |
-| Luke Stemmerich | run1 | TF-IDF + regularized logistic regression | 0.272 | 0.296 |  |
-| Bradley Moore | CST-T | BERT features + neural network (128, 32) | 0.223 | 0.185 |  |
-| Bradley Moore | CST-T2 | BERT features + neural network (256, 64) | 0.248 | 0.181 |  |
-| Bradley Moore | CST-T3 | BERT features + neural network (384, 96) | 0.214 | 0.173 |  |
-| *Team 9 (host)* | *random* | *Baseline: uniform random guess, seed 3 (on Kaggle as Group 9_dummy_baseline)* | *0.266* | *0.148* | *0.208* |
-| *Team 9 (host)* | *majority* | *Baseline: always predicts Frustrated or complaining* | *0.118* | *0.121* | *0.119* |
+| *Team 9 (host)* | *llm-claude* | *Phase 3 LLM baseline: Claude Opus 5.5 zero-shot with our guideline prompt, through the API* | *0.541* | *0.541* | *0.530* |
+| Khurram Shafique | run3 | Twitter-RoBERTa sentiment model, fine-tuned end to end | 0.464 | 0.475 | 0.454 |
+| Elijah Zinsli | run3 | RoBERTa-large fine-tuned, with context, refit on train + validation | 0.462 | 0.462 | 0.456 |
+| *Team 9 (host)* | *final-model* | *Our final model: Twitter-RoBERTa sentiment model fine-tuned on train + validation (the model in the app)* | *0.461* | *0.443* | *0.472* |
+| Khurram Shafique | run4 | Mean of the class probabilities of run1, run2 and run3 | 0.454 | 0.391 | 0.508 |
+| Khurram Shafique | run2 | MPNet embeddings (last message + conversation), MLP | 0.448 | 0.404 | 0.484 |
+| *Team 9 (host)* | *llm-gpt5* | *Phase 2a LLM baseline: GPT-5 zero-shot, pasted into ChatGPT, 50 of the 101 test conversations* | *0.447 (on 50)* |  |  |
+| Ian Slackta | run2 | MPNet embeddings (last message + conversation), MLP | 0.429 | 0.409 | 0.454 |
+| *Team 9 (host)* | *tfidf-lr* | *Baseline: TF-IDF + logistic regression (on Kaggle as Group 9_logistic_regression)* | *0.428* | *0.398* | *0.463* |
+| Aseel Salameh | run3 | Frozen Twitter-RoBERTa features + logistic regression | 0.427 | 0.436 | 0.411 |
+| William Elder | run1 | TF-IDF + logistic regression, with context | 0.412 | 0.351 | 0.488 |
+| Cross Pui | run3 | MiniLM embeddings + MLP, last message only | 0.388 | 0.366 | 0.408 |
+| Aseel Salameh | run2 | Frozen Twitter-RoBERTa features + small neural network | 0.384 | 0.299 | 0.454 |
+| Rafat Saeed | run5 | Character TF-IDF + balanced logistic regression, with conversation context | 0.381 | 0.395 | 0.365 |
+| Elijah Zinsli | run2 | BERT-base fine-tuned, with context, 6 epochs | 0.366 | 0.329 | 0.396 |
+| Daud Jan | run1 | TF-IDF (words and word pairs) + logistic regression on the full conversation | 0.364 | 0.318 | 0.411 |
+| Ian Slackta | run1 | Character TF-IDF on last message and conversation, logistic regression | 0.359 | 0.375 | 0.342 |
+| Elijah Zinsli | run1 | BERT-base fine-tuned, with context, 4 epochs | 0.358 | 0.388 | 0.323 |
+| Jaqueline Marroquin | run1 | BERT features + balanced logistic regression | 0.357 | 0.273 | 0.428 |
+| Aseel Salameh | run1 | TF-IDF word and character counts + logistic regression | 0.351 | 0.312 | 0.384 |
+| Khurram Shafique | run1 | TF-IDF word + character n-grams with conversation context, logistic regression | 0.311 | 0.288 | 0.331 |
+| Luke Stemmerich | run1 | TF-IDF + regularized logistic regression | 0.287 | 0.272 | 0.296 |
+| Bradley Moore | CST-T2 | BERT features + neural network (256, 64) | 0.223 | 0.248 | 0.181 |
+| *Team 9 (host)* | *random* | *Baseline: uniform random guess, seed 3 (on Kaggle as Group 9_dummy_baseline)* | *0.208* | *0.266* | *0.148* |
+| Bradley Moore | CST-T | BERT features + neural network (128, 32) | 0.205 | 0.223 | 0.185 |
+| Bradley Moore | CST-T3 | BERT features + neural network (384, 96) | 0.193 | 0.214 | 0.173 |
+| *Team 9 (host)* | *majority* | *Baseline: always predicts Frustrated or complaining* | *0.119* | *0.118* | *0.121* |
 
 Where the numbers come from:
 
-- **Our own rows** are scored by [src/phase3/score_submissions.py](src/phase3/score_submissions.py) from the
-  prediction files in this repository and the Kaggle answer key. The script reproduces Kaggle's public and
-  private scores for our two Kaggle baselines exactly.
-- **Participants' rows** are the public and private scores Kaggle computed for each submission (the host's
-  score export). The run names and descriptions are from each participant's Phase 2b form, matched to the
-  Kaggle submissions by public score. The *Full test* column is empty for these runs: macro F1 on 101
-  conversations cannot be calculated from the scores on the two halves, only from the prediction files, and
-  Kaggle's export gives the host scores but not the files.
+- Every row is scored by [src/phase3/score_submissions.py](src/phase3/score_submissions.py) from the run's
+  prediction file and the Kaggle answer key. Participants' files are the ones they submitted, downloaded from
+  Kaggle by the host ([competition/phase3/submissions/participants/](competition/phase3/submissions/participants/)).
+  For every Kaggle submission the script checks that its public and private scores equal the ones Kaggle
+  computed, and they all do.
+- Run names and descriptions are from each participant's Phase 2b write-up
+  ([competition/phase3/runs.csv](competition/phase3/runs.csv)).
 - The Phase 2a LLM baseline was run on 50 test conversations only, so it has one score.
 
 What the competition showed:
 
-- **The ranking depends on which half you look at.** The same run moves by 0.07 on average between the
-  public and the private half, and by up to 0.16 (Jaqueline Marroquin's run1: 0.273 and 0.428). The best
-  public run (Khurram Shafique's run3) is fifth among participant runs on the private half; the best
-  private run (his run4) is seventh on the public half. Each half has only 5 or 6 examples of the rarest
-  tones, so two or three predictions move macro F1 by several points.
-- **Fine-tuned transformers were the most stable.** Only two participant runs are above 0.45 on both halves:
-  Khurram Shafique's fine-tuned Twitter-RoBERTa (0.475 and 0.454) and Elijah Zinsli's fine-tuned
-  RoBERTa-large (0.462 and 0.456).
-- **Simple TF-IDF models were hard to beat.** Four participants beat our logistic regression baseline on the
-  public half and two on the private half. William Elder's TF-IDF + logistic regression is second on the
-  private half.
+- **Fine-tuned transformers were the best trained models.** The two best participant runs are Khurram
+  Shafique's fine-tuned Twitter-RoBERTa (0.464) and Elijah Zinsli's fine-tuned RoBERTa-large (0.462). They
+  are also the only participant runs above 0.45 on both halves. Our final model uses Khurram's approach and
+  scores almost the same (0.461).
 - **A zero-shot LLM with our annotation guidelines in the prompt beat every trained model**, including ours:
-  0.541 on the full test set, and above 0.53 on both halves.
+  0.541 on the full test set.
+- **Simple TF-IDF models were hard to beat.** Only five runs, from three participants, beat our TF-IDF +
+  logistic regression baseline (0.428) on the full test set.
+- **The half you look at changes the ranking.** The same run moves by 0.07 on average between the public and
+  the private half, and by up to 0.16. William Elder's run1, which finished first on Kaggle's final (private)
+  leaderboard, is seventh among participant runs on the full test set, and the run with the best private
+  score, Khurram's run4, is third. Each half has only 5 or 6 examples of the rarest tones, so two or three
+  predictions move macro F1 by several points. The full test set is steadier, but differences of a few
+  points are still not meaningful.
 
 ### Which test conversations were hardest
 
-The course asks which test conversations most models got wrong, and whether the annotators disagreed on
-them. Without the participants' prediction files we did this with the three of our own models that cover
-the whole test set: the TF-IDF baseline, the Claude baseline and our final model
-([src/phase3/error_analysis.py](src/phase3/error_analysis.py), results in
+We looked at which test conversations the 21 participant runs got wrong, and at how those conversations were
+annotated ([src/phase3/error_analysis.py](src/phase3/error_analysis.py), results in
 [outputs/phase3/hardest_test_items.csv](outputs/phase3/hardest_test_items.csv)).
 
-- **24 of the 101 test conversations were missed by all three models.** Half of the Neutral conversations
-  are in this group (8 of 16), and 7 of 19 Help-seeking ones, but only 7 of 43 Frustrated ones and no
-  Appreciative ones.
-- **The usual wrong answer is the neighbouring tone:** Frustrated read as Escalatory (12 conversations where
-  at least two of the three models were wrong), Neutral read as Frustrated (9), Help-seeking read as
-  Frustrated (6).
+- **61 of the 101 test conversations were missed by at least half of the runs, 17 by at least 19 of the 21,
+  and 8 by every run.** No conversation was predicted correctly by every run.
+- **Neutral and Escalatory are the hard tones.** On average a Neutral conversation was missed by 86% of the
+  runs and an Escalatory one by 73%, against 61% for Help-seeking, 47% for Frustrated and 35% for
+  Appreciative. Four of the 8 conversations that every run missed are Neutral.
+- **The usual wrong answer is Frustrated**, the most common tone: Escalatory read as Frustrated (11 of the 61
+  hard conversations), Neutral read as Frustrated (11) and Help-seeking read as Frustrated (8). The
+  other common mix-up is Frustrated read as Help-seeking (8).
 - **Did the annotators disagree on them?** We can only check this for the 11 test conversations that six or
-  seven annotators labeled; the other 90 have a single annotator. On 9 of those 11 the annotators did not
-  all agree. The models did *better* on these voted conversations: they were wrong 30% of the time there,
-  against 54% on the single-annotator conversations, and none of the 24 conversations that every model
-  missed is a voted one. Eleven conversations is a small sample, but the pattern suggests that part of the
-  measured error is noise in single-annotator labels and not model error. Examples from the all-missed
-  group: "Okay thank you for answering and I'll wait." (labeled Help-seeking; two models said Appreciative) and
-  "Audible is part of amazon" (labeled Neutral; all three models said Frustrated).
+  seven annotators labeled; the other 90 have a single annotator. On at least 9 of those 11 the annotators did
+  not all agree, and the runs were wrong on those 9 half the time (50%), against 31% on the other 2. So where annotators disagree, models struggle too. Eleven conversations is a small sample.
+- **Single-annotator labels look noisier.** All 8 conversations that every run missed have one annotator, and
+  runs were wrong more often on single-annotator conversations (59%) than on voted ones (46%). Some of those
+  8 labels are debatable. A message that ends "...not sure how to gift it when the box looks so awful due to
+  being opened and stickered to death. Any advice?" is labeled Neutral, and 19 of the 21 runs called it
+  Help-seeking. "Not exactly a help service" is labeled Help-seeking, and 18 of the 21 runs called it
+  Frustrated. So part of the measured error is label noise, not model error.
 
 ### Choosing the approach
 
@@ -283,7 +284,8 @@ on the 101 test conversations.
 **We chose the fine-tuned Twitter-RoBERTa model**, for three reasons:
 
 1. **It was the most accurate candidate on validation**, which is the data we had when we chose, and the same
-   approach had the best public-leaderboard score in our competition.
+   approach was the best participant run in our competition (Khurram Shafique's run3, 0.464 on the full test
+   set).
 2. **It is free and private to run.** With the LLM, every prediction is a paid API call (about 1,300 input
    tokens, because the prompt carries our guidelines), the app would need a secret API key, and every
    customer message would be sent to a third party.
@@ -334,7 +336,8 @@ python src/phase3/compare_candidates.py                          # the compariso
 ```
 
 The leaderboard, the test column of the comparison table and the hardest-conversations analysis need the
-Kaggle answer key and the annotators' individual labels, which are not in this repository:
+Kaggle answer key (the test labels are also in the dataset on Hugging Face) and the annotators' individual
+labels, which are not in this repository:
 
 ```bash
 python src/phase3/predict_test.py                                # final model's predictions for the test set
@@ -366,8 +369,8 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
 **What came from others**
 
 - **Khurram Shafique** (classmate): the approach behind our final model. His Phase 2b run3, fine-tuning the
-  Twitter-RoBERTa sentiment model end to end, had the best public-leaderboard score in our competition and
-  was one of only two runs above 0.45 on both halves of the test set. We used his idea and base model; the
+  Twitter-RoBERTa sentiment model end to end, was the best participant run in our competition (0.464 macro F1
+  on the full test set). We used his idea and base model; the
   training code is ours, and we added the earlier conversation as a second input.
 - **Aseel Salameh** (classmate): showed that the same tweet-pretrained model beats general sentence encoders
   on our data, which supported the choice of base model. Her frozen-features variant is one of our four
@@ -414,9 +417,9 @@ strongest tone: all 11 were recognized (F1 0.79).
 some labels are debatable. Example: "Thank you for the response. Finally found a number which I called and
 was assisted. Thank you" is labeled Help-seeking in our test set; the model says Appreciative with 90%
 confidence, and we think the model is right. Of the 101 test conversations, 90 were labeled by one
-annotator; on the 11 that were decided by a vote of six or seven annotators, our models made far fewer
-mistakes (section 3). So measured accuracy understates every model a little, and no model can score much
-above the level at which annotators agree with each other.
+annotator, and every one of the 8 conversations that all 21 competition runs got wrong is among them
+(section 3). So measured accuracy understates every model a little, and no model can score much above the
+level at which annotators agree with each other.
 
 **Narrow training data.** One company (Amazon), one platform (Twitter), late 2017, English, 405 training
 conversations. Expect worse results on other companies' customers, on email or live chat, on newer slang,

@@ -15,10 +15,11 @@ Inputs:
     the run (from the host's "all scores" export). They may be empty.
 
 For a run with a file, the script computes macro F1 on all test conversations
-the file covers, on the public and private halves, and accuracy, and checks
-the two halves against Kaggle's numbers. For a run without a file, only
-Kaggle's two scores are available: macro F1 on the full test set cannot be
-derived from the two halves, so that column stays empty.
+the file covers, on the public and private halves, and accuracy, and stops if
+the two halves differ from Kaggle's numbers (so a wrong file cannot slip in).
+For a run without a file, only Kaggle's two scores are available: macro F1 on
+the full test set cannot be derived from the two halves, so that column stays
+empty.
 
 Writes ``outputs/phase3/leaderboard_full_test.csv``, the same table as Markdown
 (``leaderboard_full_test.md``, pasted into the README and the dataset card) and
@@ -71,14 +72,14 @@ def to_markdown(board: pd.DataFrame, n_test: int) -> str:
     def score(value) -> str:
         return "" if pd.isna(value) else f"{value:.3f}"
 
-    lines = ["| Participant | Run | Approach | Public (50) | Private (51) | Full test (101) |",
+    lines = ["| Participant | Run | Approach | Full test (101) | Public (50) | Private (51) |",
              "| --- | --- | --- | ---: | ---: | ---: |"]
     for row in board.itertuples():
         full = score(row.macro_f1_full_test)
         if full and row.test_items_scored != n_test:
             full += f" (on {int(row.test_items_scored)})"
-        cells = [row.participant, row.run_id, row.description, score(row.macro_f1_public),
-                 score(row.macro_f1_private), full]
+        cells = [row.participant, row.run_id, row.description, full, score(row.macro_f1_public),
+                 score(row.macro_f1_private)]
         if row.type != "participant":
             cells = [f"*{c}*" if c else "" for c in cells]
         lines.append("| " + " | ".join(cells) + " |")
