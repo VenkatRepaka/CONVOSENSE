@@ -138,7 +138,29 @@ then Appreciative vs. Help-seeking, then Frustrated vs. Help-seeking and Frustra
 
 ## Competition results
 
-LEADERBOARD_TABLE
+Eleven classmates entered our Kaggle competition
+("ConvoSense: Customer Tone on AmazonHelp", macro F1). The table shows each participant's best run with the
+public-leaderboard score they reported in their Phase 2b form (the public leaderboard is 50 of the 101 test
+conversations).
+
+| Participant | Best run | Approach | Public macro F1 |
+| --- | --- | --- | ---: |
+| Khurram Shafique | run3 | Twitter-RoBERTa sentiment model, fine-tuned end to end | 0.475 |
+| Elijah Zinsli | run3 | RoBERTa-large, fine-tuned, refit on train + validation | 0.462 |
+| Aseel Salameh | run3 | Frozen Twitter-RoBERTa features + logistic regression | 0.436 |
+| Ian Slackta | run2 | MPNet embeddings (last message + conversation) + MLP | 0.409 |
+| *Team 9 baseline* | | *TF-IDF + logistic regression* | *0.398* |
+| Rafat Saeed | run5 | Character TF-IDF + logistic regression, with conversation context | 0.395 |
+| Cross Pui | run3 | MiniLM embeddings + MLP, last message only | 0.366 |
+| William Elder | run1 | TF-IDF + logistic regression, with context | 0.351 |
+| Daud Jan | run1 | TF-IDF + logistic regression on the full conversation | 0.318 |
+| Jaqueline Marroquin | run1 | BERT features + balanced logistic regression | 0.273 |
+| Luke Stemmerich | run1 | TF-IDF + regularized logistic regression | 0.272 |
+| *Team 9 baseline* | | *Random guess (seed 3)* | *0.266* |
+| Bradley Moore | CST-T2 | BERT features + neural network | 0.247* |
+| *Team 9 baseline* | | *Always "Frustrated"* | *0.118* |
+
+\* As reported in his form, which does not say whether this is the validation or the public score.
 
 ## Considerations for using the data
 

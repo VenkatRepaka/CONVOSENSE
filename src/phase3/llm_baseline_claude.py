@@ -82,6 +82,7 @@ def label_one(system: str, row) -> dict:
     path = CACHE_DIR / f"{key}.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
+    ensure_api_key()  # only needed when a response is not in the cache
     import anthropic
 
     client = anthropic.Anthropic()
@@ -103,7 +104,6 @@ def label_one(system: str, row) -> dict:
 
 
 def main() -> None:
-    ensure_api_key()
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     system = system_prompt()
     for split in ["validation", "test"]:
