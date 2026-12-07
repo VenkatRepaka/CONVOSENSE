@@ -62,8 +62,8 @@ Open **https://convosense-tone-404093821594.us-central1.run.app**
 
 You get the predicted tone, a bar for each of the five tones, and a sentence explaining the result.
 
-If the app has not been used for a while, the first page load can take up to about 40 seconds while the server
-starts. After that, a prediction takes about 0.2 seconds.
+A prediction takes about 0.2 seconds. One server instance is kept running, so there is normally no start-up
+wait.
 
 ### How to read the output
 
@@ -97,7 +97,7 @@ from gradio_client import Client
 
 client = Client(
     "https://convosense-tone-404093821594.us-central1.run.app/",
-    httpx_kwargs={"timeout": 120},  # the first call after an idle period waits for the server to start
+    httpx_kwargs={"timeout": 120},  # generous, in case a new server instance has to start
 )
 probabilities, explanation = client.predict(
     "Still no refund after two weeks. This is ridiculous.",                          # customer's last message
@@ -167,12 +167,12 @@ flowchart TD
   fine-tuned on our data. Details are in the [model card](docs/model_card.md).
 - **Data:** the ConvoSense dataset, 506 labeled conversations (302 train, 103 validation, 101 test). Details are
   in the [dataset card](docs/dataset_card.md).
-- **Hosting:** Google Cloud Run, built from [app/Dockerfile](app/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, scales to
-  zero when idle and to at most 2 instances.
-- **Speed:** on the deployed system one prediction takes 0.16 to 0.26 seconds (about 0.5 seconds including the
-  network round trip). The only slow case is the first request after an idle period (about 40 seconds), because
-  a new server instance has to start and load the model. Keeping one instance always running removes that
-  wait, at a cost of about $1 per day.
+- **Hosting:** Google Cloud Run, built from [app/Dockerfile](app/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
+  instance always running and at most 2.
+- **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 0.5 to 0.7 seconds
+  including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
+  load the 500 MB model. With zero instances kept running, the first visitor after an idle period would wait
+  that long, so we keep one instance running (about $1 per day) for the presentation period.
 
 ### Results of our competition
 

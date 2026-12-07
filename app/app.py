@@ -164,5 +164,6 @@ with gr.Blocks(title="ConvoSense: customer tone classifier") as demo:
     clear_btn.add([label_out, explain_out])
 
 if __name__ == "__main__":
-    get_classifier()  # load the model before accepting requests, so no visitor waits for it
+    # Load the model and run one prediction before accepting requests, so no visitor waits for it.
+    get_classifier().predict("Thanks for the quick help!", "")
     demo.launch()
