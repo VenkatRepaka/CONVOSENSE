@@ -370,8 +370,10 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
 
 - **Khurram Shafique** (classmate): the approach behind our final model. His Phase 2b run3, fine-tuning the
   Twitter-RoBERTa sentiment model end to end, was the best participant run in our competition (0.464 macro F1
-  on the full test set). We used his idea and base model; the
-  training code is ours, and we added the earlier conversation as a second input.
+  on the full test set). We used his recipe: the base model, the input (last message paired with the earlier
+  conversation) and the main settings. The training code is ours, and our changes are small: a 256-token
+  input limit instead of 192, 4 epochs instead of 3, and a final retraining on train + validation. The two
+  models score the same within noise on the test set.
 - **Aseel Salameh** (classmate): showed that the same tweet-pretrained model beats general sentence encoders
   on our data, which supported the choice of base model. Her frozen-features variant is one of our four
   compared candidates.
