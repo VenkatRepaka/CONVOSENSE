@@ -1173,6 +1173,8 @@ def build() -> gr.Blocks:
                 gr.Markdown("**Which words made the model choose this tone?** We find out by deleting one word at a time "
                             "and asking the model again: if the score for the tone drops, that word was evidence for it. "
                             "Pick another tone below to see why the model did *not* choose it.")
+                # Full width above the form, like the Try it examples, so the table needs no sideways scroll.
+                w_examples_box = gr.Accordion("Demo-tour conversations: click one, then Explain", open=False)
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=4):
                         w_last = gr.Textbox(label="Customer's last message (required)", lines=3, max_length=MAX_CHARS)
@@ -1181,10 +1183,11 @@ def build() -> gr.Blocks:
                         w_go = gr.Button("Explain", variant="primary")
                         w_tone = gr.Radio([PREDICTED] + [v[0] for v in TONES.values()], value=PREDICTED,
                                           label="Explain which tone?")
-                        gr.Examples([[t["last"], t["context"]] for t in TOUR], [w_last, w_ctx],
-                                    label="Demo-tour conversations")
                     with gr.Column(scale=7):
                         w_out = gr.HTML(render_explanation(None, PREDICTED))
+                with w_examples_box:
+                    gr.Examples([[t["last"], t["context"]] for t in TOUR], [w_last, w_ctx],
+                                label="Demo-tour conversations")
                 w_state = gr.State(None)
                 w_go.click(explain, [w_last, w_ctx], [w_state, w_out], api_visibility="private").then(
                     lambda: PREDICTED, None, w_tone, api_visibility="private")
