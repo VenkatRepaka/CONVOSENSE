@@ -141,28 +141,45 @@ def predict_proba(last_message: str, context: str) -> dict[str, float]:
 # ---------------------------------------------------------------- rendering
 
 
-def chat_html(context: str, last: str) -> str:
-    """Render the conversation as chat bubbles; the message being classified is highlighted."""
+def _turns(text: str) -> list[tuple[str, str]]:
+    """Split "[customer] - ... | [agent] - ..." into (role, text) pairs."""
     turns = []
-    for chunk in (context or "").split("|"):
+    for chunk in (text or "").split("|"):
         chunk = chunk.strip()
         if not chunk:
             continue
-        role, _, text = chunk.partition(" - ")
+        role, _, body = chunk.partition(" - ")
         role = role.strip("[] ").lower()
         if role not in ("customer", "agent"):
-            role, text = "customer", chunk
-        turns.append((role, text.strip()))
-    rows = [
-        f'<div class="cs-turn cs-{r}"><span class="cs-who">{"Customer" if r == "customer" else "@AmazonHelp"}</span>'
+            role, body = "customer", chunk
+        turns.append((role, body.strip()))
+    return turns
+
+
+def _bubbles(turns: list[tuple[str, str]], extra: str = "") -> list[str]:
+    return [
+        f'<div class="cs-turn cs-{r}{extra}"><span class="cs-who">{"Customer" if r == "customer" else "@AmazonHelp"}</span>'
         f"<div class='cs-bubble'>{html.escape(t)}</div></div>"
         for r, t in turns
     ]
+
+
+def chat_html(context: str, last: str, after: str = "") -> str:
+    """Render the conversation as chat bubbles; the message being classified is highlighted.
+
+    ``after`` holds turns that came after that message (the Dataset tab shows the whole thread); they are
+    dimmed, because the model never reads them.
+    """
+    rows = _bubbles(_turns(context))
     if last and last.strip():
         rows.append(
             '<div class="cs-turn cs-customer cs-target"><span class="cs-who">Customer · message being classified</span>'
             f"<div class='cs-bubble'>{html.escape(last.strip())}</div></div>"
         )
+    later = _turns(after)
+    if later:
+        rows.append('<div class="cs-after-note">Later in the thread (the model does not read these)</div>')
+        rows += _bubbles(later, " cs-after")
     if not rows:
         return '<div class="cs-empty">The conversation preview appears here as you type.</div>'
     return f'<div class="cs-chat">{"".join(rows)}</div>'
@@ -421,7 +438,12 @@ def show_row(split_name: str, evt: gr.SelectData):
             f'annotators\' label</div><div class="cs-tone" style="font-size:24px">{emoji} {short}</div>'
             f'<div class="cs-meaning">{meaning}</div></div>')
     last = strip_prefix(r["last_customer_message"])
-    return head + chat_html(r["context"], last), (last, r["context"]), gr.update(interactive=True)
+    # Show the whole thread: the turns before the classified message, the message, and any replies after it.
+    conversation, full_last = r["conversation"], r["last_customer_message"].strip()
+    pos = conversation.rfind(full_last)
+    before = conversation[:pos].strip().rstrip("|") if pos >= 0 else r["context"]
+    after = conversation[pos + len(full_last):].strip().lstrip("|") if pos >= 0 else ""
+    return head + chat_html(before, last, after), (last, r["context"]), gr.update(interactive=True)
 
 
 def open_in_try(picked):
@@ -1061,10 +1083,19 @@ CSS = """
 .cs-steps li {margin:6px 0}
 .cs-quote {margin:6px 0; padding:6px 10px; border-left:3px solid #2563eb; background:rgba(37,99,235,.08);
   border-radius:6px; font-style:italic}
+.cs-after {opacity:.5}
+.cs-after-note {margin:6px 0 0; padding-top:8px; border-top:1px dashed var(--border-color-primary);
+  font-size:13px; opacity:.7; text-align:center}
 /* Example sections: a faint tint and a thin left edge tell them apart without shouting. */
 .cs-ex-demo {background: rgba(37,99,235,.07) !important; border-left: 3px solid rgba(59,130,246,.55) !important}
 .cs-ex-tones {background: rgba(20,184,166,.06) !important; border-left: 3px solid rgba(45,212,191,.45) !important}
 """
+
+# Runs in the browser after an example row is clicked: wait for the section to close, then bring the
+# conversation preview into view.
+SCROLL_TO_PREVIEW_JS = """() => {
+  setTimeout(() => document.getElementById('cs-preview')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 250);
+}"""
 
 HERO = f"""
 <div id="cs-hero">
@@ -1153,7 +1184,7 @@ def build() -> gr.Blocks:
                         with gr.Row():
                             clear_btn = gr.ClearButton([last, ctx], value="Clear")
                             go = gr.Button("Classify tone", variant="primary")
-                        preview = gr.HTML(chat_html("", ""))
+                        preview = gr.HTML(chat_html("", ""), elem_id="cs-preview")
                     with gr.Column(scale=5):
                         card = gr.HTML(EMPTY_RESULT)
                         why_btn = gr.Button("🔍 Why this label? Explain it word by word →",
@@ -1162,10 +1193,14 @@ def build() -> gr.Blocks:
                         compare = gr.HTML()
                 demo_result = gr.Textbox(label="Result on our test set", visible=False)
                 with demo_box:
-                    gr.Examples(demo_examples(), [demo_result, last, ctx],
-                                label="Real test conversations: click one, then Classify tone")
+                    demo_ex = gr.Examples(demo_examples(), [demo_result, last, ctx],
+                                          label="Real test conversations: click one, then Classify tone")
                 with examples_box:
-                    gr.Examples(load_examples(), [last, ctx], label="Click one, then Classify tone")
+                    tone_ex = gr.Examples(load_examples(), [last, ctx], label="Click one, then Classify tone")
+                # Picking a row closes its section and scrolls to the conversation preview under the form.
+                for ex, box in ((demo_ex, demo_box), (tone_ex, examples_box)):
+                    ex.dataset.click(lambda: gr.Accordion(open=False), None, box, js=SCROLL_TO_PREVIEW_JS,
+                                     queue=False, api_visibility="private")
                 for comp in (last, ctx):
                     comp.change(chat_html, [ctx, last], preview, queue=False, api_visibility="private")
                 clear_btn.add([bars, compare])
