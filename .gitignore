@@ -239,3 +239,16 @@ annotator_packages_overlap/*.zip
 potato/project.sqlite*
 potato/annotation_output/
 *~$**.*
+
+# Kaggle answer key for step 5. Upload these files on the host page only.
+competition/private/
+competition/private.zip
+# Per-conversation labels. They include the test labels, so they stay local.
+annotation_submissions/
+annotator_packages_overlap/shared_items.jsonl
+outputs/ground_truth_majority_vote.csv
+outputs/ground_truth_weighted_vote.csv
+outputs/adjudication_disagreements.csv
+
+# Phase 3: per-conversation errors of every run (intermediate file, holds the test labels)
+outputs/phase3/test_item_errors.csv
