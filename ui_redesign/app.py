@@ -76,7 +76,7 @@ RECALL = {  # correct / total on the test set, by annotator (gold) label
 }
 
 # Demo tour: real test-set items, with the earlier turns shortened. "gold" is the label in the dataset
-# (one annotator for steps 1, 3, 4 and 5; a weighted vote of seven for step 2).
+# (one annotator for steps 1, 3 and 4; a weighted vote of seven annotators for steps 2 and 5).
 TOUR = [
     {
         "title": "1 · A clear thank-you",
@@ -103,20 +103,20 @@ TOUR = [
         "talk": "This is the case a support team cares about most: the customer refuses the process and is fed up. Escalatory messages are the ones you would route to a human first.",
     },
     {
-        "title": "4 · Mistake: the 'thank you' trap",
+        "title": "4 · Mistake: the 'thanks' trap",
         "kind": "mistake",
-        "context": "[customer] - Hey Amazon, what happened there? [link] | [agent] - That's an email sent to you by account specialists who are investigating your case. | [customer] - They say my account's locked but I use it from the app | [agent] - Can you log into the app without a problem? | [customer] - I'm at the app with no problem. | [agent] - Thank you so much for the information,",
-        "last": "Okay thank you for answering and I'll wait.",
+        "context": "[customer] - Hey bought house of marley earphone on 30th may. One of the earpiece is stopped working. What to do?? Pl. Help | [agent] - Sorry to know about the trouble with the order. As the return window has expired, (1/2) | [agent] - kindly get in touch with the manufacturer and claim the warranty. Appreciate your understanding. (2/2)",
+        "last": "Ok. Thanks It would be great if you could help me with customer care detail",
         "gold": "Help-seeking or asking a question",
-        "talk": "The model says Appreciative with high confidence, but our annotation guidelines warn about exactly this trap: a polite 'thank you' is a courtesy, not appreciation. Here the customer's issue is still open and they are waiting for help, so the annotators chose Help-seeking. The model has learned 'thank you' as the strongest cue for Appreciative, because most training messages with it really are appreciative.",
+        "talk": "Compare with step 1: both messages say thanks, but here the customer is still asking for help (\"It would be great if you could help me with customer care detail\"), so our label is Help-seeking. The model says Appreciative because of one word: on the Why this label? tab, deleting \"Thanks\" drops Appreciative from 63% to 22% and the answer becomes Help-seeking. In our training data, messages with \"thank\" are labeled Appreciative more than any other tone, so the model learned \"thanks\" as a strong happy cue and misses the request that follows it. Our guidelines warn about this trap: a polite thanks is a courtesy, not appreciation.",
     },
     {
         "title": "5 · Mistake: Frustrated vs Escalatory",
         "kind": "mistake",
-        "context": "[customer] - I was triple billed. When I emailed customer service I received a curt response. I called and was treated even more rudely. | [agent] - This isn't what we like to hear!",
-        "last": "If my account is not fixed or credit not received after the items are returned I will reach out. I will never shop with Amazon again.",
+        "context": "[customer] - Bought a Mobile from Amazon but the product is not genuine. Nowhere to complaint. | [agent] - That's odd! Could you let me know what went wrong?",
+        "last": "the service center confirmed the product is not genuine. I believe I have explained enough and its you who'll tell me wht went wrong",
         "gold": "Frustrated or complaining",
-        "talk": "Here the model may be the one that is right. Our guidelines say a threat to switch to a competitor ('I will never shop with Amazon again') makes a message Escalatory. The annotator who labeled it still said Frustrated. Frustrated vs Escalatory is the boundary our annotators disagreed on most (overall agreement: alpha = 0.43), and Frustrated is the model's weakest class: only 11 of 43 caught. Some of those misses are label noise, not model errors.",
+        "talk": "All seven annotators labeled this one, and five of them said Frustrated: the customer is fed up, but not demanding or threatening. The model says Escalatory, but only just (45% against 36% for Frustrated): \"I have explained enough and it's you who'll tell me\" sounds like a demand. Frustrated vs Escalatory is the boundary our annotators disagreed on most (overall agreement: alpha = 0.43), and even here one of the seven said Escalatory. Frustrated is also the model's weakest tone: it catches only 11 of 43.",
     },
 ]
 
@@ -469,6 +469,27 @@ def deployed_model_html() -> str:
 </div>"""
 
 
+# Elijah Zinsli's RoBERTa-large run ties with ours on the leaderboard, but we did not re-train it, so it has
+# no validation score. Its speed and size were measured on one laptop CPU (8 threads, 256 tokens, median of
+# 30 validation items): RoBERTa-large took 0.199 s per prediction and our model 0.062 s, so 3.2 times as long.
+LARGE_SLOWDOWN = 0.199 / 0.062
+LARGE_SIZE_MB = 1421  # 355 million parameters in float32
+
+
+def large_model_row(our_seconds: float) -> str:
+    """A row for Elijah Zinsli's fine-tuned RoBERTa-large, with its score from the leaderboard."""
+    try:
+        run = next(r for r in read_results("leaderboard_full_test.csv")
+                   if r["participant"] == "Elijah Zinsli" and r["run_id"] == "run3")
+    except (OSError, StopIteration):
+        return ""
+    return (f"<tr><td><b>RoBERTa-large, fine-tuned</b><br><span class='cs-dim'>Elijah Zinsli's run3 · "
+            f"not re-trained by us, test F1 is his submitted run</span></td>"
+            f"<td>–</td><td>{float(run['macro_f1_full_test']):.3f}</td>"
+            f"<td>about {our_seconds * LARGE_SLOWDOWN:.2f} s<br><span class='cs-dim'>{LARGE_SLOWDOWN:.1f}× ours*</span></td>"
+            f"<td>{LARGE_SIZE_MB:,} MB</td><td>No</td></tr>")
+
+
 def candidates_html() -> str:
     """Phase 3 Step 1: score plus practical criteria for each candidate."""
     try:
@@ -491,6 +512,8 @@ def candidates_html() -> str:
                  f"<td>{float(r['validation_macro_f1']):.3f}</td><td>{float(r['test_macro_f1']):.3f}</td>"
                  f"<td>{float(r['seconds_per_prediction_cpu']):.3f} s</td><td>{size}</td>"
                  f"<td>{'Yes, every prediction' if paid else 'No'}</td></tr>")
+        if r["candidate"] == "twitter_roberta_finetuned":
+            body += large_model_row(float(r["seconds_per_prediction_cpu"]))
     return f"""
 <div class="cs-card">
   <b>Why we chose it: the top candidates side by side</b>
@@ -500,10 +523,13 @@ def candidates_html() -> str:
   </table>
   <p class="cs-dim" style="margin-top:10px">Macro F1 averages the five tones equally. Test F1 is on all 101 held-out conversations.
   Claude scored highest, but it would need a paid API call for every prediction, so the deployed app does not use it.
-  The fine-tuned Twitter-RoBERTa is the best free model that runs on a CPU.
+  The fine-tuned Twitter-RoBERTa is the best free model that runs on a CPU. Elijah Zinsli's RoBERTa-large scores
+  the same on test (0.462 against 0.461) but is about three times as big and three times as slow.
   Validation F1: trained on the 302 training conversations. Test F1: retrained on all 405 (train + validation), so these
   rows can differ slightly from the matching runs in the leaderboard below, which were trained the way each person submitted them.
-  Times were measured one prediction at a time on a CPU (src/phase3/compare_candidates.py).</p>
+  Times were measured one prediction at a time on a CPU (src/phase3/compare_candidates.py).
+  * RoBERTa-large was not in that run: its time is our model's time multiplied by 3.2, the ratio we measured
+  for the two models on one laptop CPU (0.199 s against 0.062 s).</p>
 </div>"""
 
 
@@ -1045,13 +1071,54 @@ HERO = f"""
   <div class="cs-legend">{''.join(f'<span>{e} {s}</span>' for s, _, e, _ in TONES.values())}</div>
 </div>"""
 
-EXAMPLES = [
-    ["Thank you!! You guys are the best, the replacement arrived this morning.", "[customer] - My headphones arrived broken | [agent] - Sorry about that! We've sent a replacement."],
-    ["How do I change the delivery address on an order I already placed?", ""],
-    ["This is the third time my package is 'out for delivery' and never shows up. Still waiting.", "[customer] - Where is my package? | [agent] - Sorry for the delay! It's out for delivery today."],
-    ["I want a manager NOW. Refund me today or I'm cancelling Prime.", "[customer] - I was charged twice for one order | [agent] - Please fill this form: [link]"],
-    ["Thanks Amazon... great job losing my package again 🙄", "[customer] - My order says delivered but it's not here | [agent] - Sorry! Please check with neighbours."],
+# Try it examples: real held-out test conversations, one per tone, that the model gets right, plus a
+# sarcastic one. Loaded from the bundled test file by id, so the text is exactly as in the dataset.
+EXAMPLE_IDS = [
+    "2184793",  # Appreciative: "The problem has been solved and thank you so much."
+    "1145037",  # Help-seeking: return still not received
+    "1058840",  # Neutral: "It's been a daily charge" (Frustrated without the earlier turns)
+    "1655095",  # Frustrated: "Already done this 3 times today and tired now."
+    "2457208",  # Escalatory: "I feel like sacked from Amazon. And cheated though."
+    "2697964",  # Sarcasm: "Still no contact.. Great job!" (Appreciative 87% without the earlier turns)
 ]
+
+
+# Demo examples: two the model gets right and three it gets wrong (demo-tour steps 1, 3, 4 and 5, plus a
+# sarcastic test message the model takes literally).
+DEMO_STEPS = [0, 2, 3, 4]
+SARCASM_MISTAKE_ID = "249991"  # "Okay 😮... But hey.. thanks for your ears 🙄": Appreciative 82%, label Help-seeking
+
+
+def demo_examples() -> list[list[str]]:
+    """[[result, last message, earlier conversation], ...]; the result column says right or wrong and why."""
+    rows = []
+    for i in DEMO_STEPS:
+        t = TOUR[i]
+        gold = TONES[t["gold"]][0]
+        model = TONES[get_classifier().predict(t["last"], t["context"]).label][0]
+        if model == gold:
+            result = f"✓ Right: model says {gold}, our label is {gold}"
+        else:
+            result = f"✗ Wrong: model says {model}, our label is {gold}"
+        rows.append([result, t["last"], t["context"]])
+    try:
+        r = next(r for r in load_split("test") if r["id"] == SARCASM_MISTAKE_ID)
+    except Exception:  # noqa: BLE001 - no data: show the tour examples only
+        return rows
+    last = strip_prefix(r["last_customer_message"])
+    model = TONES[get_classifier().predict(last, r["context"]).label][0]
+    if model != TONES[r["tone"]][0]:
+        rows.append([f"✗ Wrong, sarcasm: model says {model}, our label is {TONES[r['tone']][0]}", last, r["context"]])
+    return rows
+
+
+def load_examples() -> list[list[str]]:
+    """[[last message, earlier conversation], ...] for EXAMPLE_IDS, from the test split."""
+    try:
+        by_id = {r["id"]: r for r in load_split("test")}
+    except Exception:  # noqa: BLE001 - no data: the page still works, just without examples
+        return []
+    return [[strip_prefix(by_id[i]["last_customer_message"]), by_id[i]["context"]] for i in EXAMPLE_IDS if i in by_id]
 
 
 def build() -> gr.Blocks:
@@ -1078,7 +1145,13 @@ def build() -> gr.Blocks:
                             clear_btn = gr.ClearButton([last, ctx], value="Clear")
                             go = gr.Button("Classify tone", variant="primary")
                         preview = gr.HTML(chat_html("", ""))
-                        gr.Examples(EXAMPLES, [last, ctx], label="Examples: click one, then Classify tone")
+                        demo_result = gr.Textbox(label="Result on our test set", visible=False)
+                        with gr.Accordion("Demo: 2 the model gets right, 3 it gets wrong", open=False):
+                            gr.Examples(demo_examples(), [demo_result, last, ctx],
+                                        label="Real test conversations: click one, then Classify tone")
+                        with gr.Accordion("Examples from our test set: one per tone, then sarcasm", open=False):
+                            gr.Examples(load_examples(), [last, ctx],
+                                        label="Click one, then Classify tone")
                     with gr.Column(scale=5):
                         card = gr.HTML(EMPTY_RESULT)
                         why_btn = gr.Button("🔍 Why this label? Explain it word by word →",
