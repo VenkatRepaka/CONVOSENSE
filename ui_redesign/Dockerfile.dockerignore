@@ -1,0 +1,9 @@
+# Used by `docker build -f ui_redesign/Dockerfile .`: send only the files the image needs.
+*
+!app/convosense_tone.py
+!outputs/phase3/candidates_validation.csv
+!outputs/phase3/leaderboard_full_test.csv
+!ui_redesign/requirements.txt
+!ui_redesign/app.py
+!ui_redesign/participant_code_links.csv
+!ui_redesign/dataset/*.csv
