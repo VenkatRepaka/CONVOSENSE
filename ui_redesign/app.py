@@ -1128,6 +1128,10 @@ def build() -> gr.Blocks:
         with gr.Tabs() as tabs:
             # ---------------- Try it
             with gr.Tab("Try it", id="try"):
+                # Example tables sit full width above the form, so all their columns fit without scrolling
+                # sideways. They are rendered here and wired to the inputs once those exist (below).
+                demo_box = gr.Accordion("Demo: 2 the model gets right, 3 it gets wrong", open=False)
+                examples_box = gr.Accordion("Examples from our test set: one per tone, then sarcasm", open=False)
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=6):
                         last = gr.Textbox(
@@ -1145,19 +1149,18 @@ def build() -> gr.Blocks:
                             clear_btn = gr.ClearButton([last, ctx], value="Clear")
                             go = gr.Button("Classify tone", variant="primary")
                         preview = gr.HTML(chat_html("", ""))
-                        demo_result = gr.Textbox(label="Result on our test set", visible=False)
-                        with gr.Accordion("Demo: 2 the model gets right, 3 it gets wrong", open=False):
-                            gr.Examples(demo_examples(), [demo_result, last, ctx],
-                                        label="Real test conversations: click one, then Classify tone")
-                        with gr.Accordion("Examples from our test set: one per tone, then sarcasm", open=False):
-                            gr.Examples(load_examples(), [last, ctx],
-                                        label="Click one, then Classify tone")
                     with gr.Column(scale=5):
                         card = gr.HTML(EMPTY_RESULT)
                         why_btn = gr.Button("🔍 Why this label? Explain it word by word →",
                                             variant="secondary", elem_id="cs-why-btn")
                         bars = gr.Label(label="Probability for each tone", num_top_classes=5)
                         compare = gr.HTML()
+                demo_result = gr.Textbox(label="Result on our test set", visible=False)
+                with demo_box:
+                    gr.Examples(demo_examples(), [demo_result, last, ctx],
+                                label="Real test conversations: click one, then Classify tone")
+                with examples_box:
+                    gr.Examples(load_examples(), [last, ctx], label="Click one, then Classify tone")
                 for comp in (last, ctx):
                     comp.change(chat_html, [ctx, last], preview, queue=False, api_visibility="private")
                 clear_btn.add([bars, compare])
