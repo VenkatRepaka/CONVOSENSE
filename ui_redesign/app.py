@@ -919,7 +919,7 @@ treated as no real effect.</p>"""
     <span class="cs-leg"><span class="cs-key" style="background:rgba(220,38,38,.6)"></span> evidence against</span>
     <span class="cs-leg"><span class="cs-key" style="background:rgba(148,163,184,.4)"></span> too small to matter (under 5 points)</span>
   </div>
-  <div class="cs-dim" style="font-size:13px;margin-top:4px">Hover a word to see the score without it.</div>
+  <div class="cs-dim" style="font-size:14px;margin-top:4px">Hover a word to see the score without it.</div>
   <div style="margin-top:12px"><b>Words that change the score by 5 points or more</b>{word_table}</div>
 </div>
 {sents_html}
@@ -992,28 +992,28 @@ CSS = """
 #cs-hero {padding: 22px 26px; border-radius: 16px; color: #fff;
   background: linear-gradient(120deg,#0f172a 0%,#1e3a8a 60%,#1d4ed8 100%)}
 #cs-hero h1 {margin:0; font-size: 30px; color:#fff}
-#cs-hero p {margin:6px 0 12px; opacity:.85; font-size:15px}
+#cs-hero p {margin:6px 0 12px; opacity:.85; font-size:16px}
 .cs-legend {display:flex; flex-wrap:wrap; gap:12px; margin-top:4px}
 .cs-legend span {background:rgba(255,255,255,.14); border-radius:999px; padding:8px 18px; font-size:18px; font-weight:600}
 .cs-chat {display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:12px;
   background: var(--block-background-fill); border:1px solid var(--border-color-primary)}
 .cs-turn {display:flex; flex-direction:column; max-width:82%}
 .cs-agent {align-self:flex-end; align-items:flex-end}
-.cs-who {font-size:11px; opacity:.6; margin:0 6px 2px}
-.cs-bubble {padding:8px 12px; border-radius:14px; font-size:14px; line-height:1.35}
+.cs-who {font-size:12px; opacity:.6; margin:0 6px 2px}
+.cs-bubble {padding:8px 12px; border-radius:14px; font-size:15px; line-height:1.35}
 .cs-customer .cs-bubble {background:#e2e8f0; color:#0f172a; border-bottom-left-radius:4px}
 .cs-agent .cs-bubble {background:#ff9900; color:#111; border-bottom-right-radius:4px}
 .cs-target .cs-bubble {background:#fff; color:#0f172a; outline:3px solid #2563eb}
 .cs-empty {opacity:.6; padding:24px; text-align:center; border:1px dashed var(--border-color-primary); border-radius:12px}
 .cs-card {border-radius:14px; padding:18px 20px; border:1px solid var(--border-color-primary);
   border-left:8px solid var(--tone,#94a3b8); background: var(--block-background-fill)}
-.cs-kicker {font-size:12px; text-transform:uppercase; letter-spacing:.06em; opacity:.6}
+.cs-kicker {font-size:13px; text-transform:uppercase; letter-spacing:.06em; opacity:.6}
 .cs-tone {font-size:34px; font-weight:800; color:var(--tone); margin:2px 0}
 .cs-meaning {opacity:.85; margin-bottom:10px}
 .cs-meter {height:10px; border-radius:99px; background:rgba(148,163,184,.3); overflow:hidden}
 .cs-meter div {height:100%; background:var(--tone)}
-.cs-conf {margin-top:8px; font-size:14px}
-.cs-time {margin-top:10px; font-size:12px; opacity:.6}
+.cs-conf {margin-top:8px; font-size:15px}
+.cs-time {margin-top:10px; font-size:13px; opacity:.6}
 .cs-verdict {margin-top:12px; padding:8px 12px; border-radius:10px; font-weight:600}
 .cs-verdict b {color:inherit}
 #cs-why-btn {background:linear-gradient(90deg,#f59e0b,#d97706); color:#1c1917; border:none; font-weight:600}
@@ -1023,10 +1023,10 @@ CSS = """
 .cs-msg.cs-warn {border-left-color:#f59e0b}
 .cs-notes {padding:14px 16px; border-radius:12px; background:rgba(37,99,235,.08); border:1px solid rgba(37,99,235,.25)}
 .cs-notes p {margin:8px 0 0}
-.cs-pill {font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px}
+.cs-pill {font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px}
 .cs-pill.correct {background:#dcfce7; color:#166534}
 .cs-pill.mistake {background:#fee2e2; color:#991b1b}
-.cs-table {width:100%; margin-top:12px; border-collapse:collapse; font-size:14px}
+.cs-table {width:100%; margin-top:12px; border-collapse:collapse; font-size:15px}
 .cs-table th, .cs-table td {text-align:left; padding:6px 8px; border-bottom:1px solid var(--border-color-primary)}
 .cs-bar {height:6px; border-radius:99px; background:rgba(148,163,184,.25); margin-bottom:3px; max-width:160px}
 .cs-bar div {height:100%; border-radius:99px}
@@ -1041,23 +1041,23 @@ CSS = """
 .cs-flow {display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; margin-bottom:8px}
 .cs-step {flex:1 1 180px; padding:14px; border-radius:12px; border:1px solid var(--border-color-primary);
   background: var(--block-background-fill)}
-.cs-step p {margin:6px 0 0; font-size:14px}
+.cs-step p {margin:6px 0 0; font-size:15px}
 .cs-num {width:26px; height:26px; border-radius:99px; background:#2563eb; color:#fff; display:flex;
   align-items:center; justify-content:center; font-weight:700; margin-bottom:6px}
 .cs-arrow {align-self:center; font-size:22px; opacity:.5}
 .cs-words {font-size:20px; line-height:2.1}
 .cs-w {padding:2px 4px; border-radius:6px}
-.cs-legend-row {margin-top:8px; font-size:13px; display:flex; align-items:center; flex-wrap:wrap; gap:6px}
+.cs-legend-row {margin-top:8px; font-size:14px; display:flex; align-items:center; flex-wrap:wrap; gap:6px}
 .cs-key {display:inline-block; width:14px; height:14px; border-radius:4px; flex:none}
 .cs-leg {display:inline-flex; align-items:center; gap:6px; margin-right:14px}
 .cs-chips {display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
-.cs-chip {padding:4px 10px; border-radius:999px; font-size:14px}
+.cs-chip {padding:4px 10px; border-radius:999px; font-size:15px}
 .cs-chip.pro {background:rgba(22,163,74,.18)}
 .cs-chip.con {background:rgba(220,38,38,.18)}
 .cs-steps {margin:8px 0 0 20px; padding:0}
 .cs-xbubble {background:transparent !important; border:1px solid var(--border-color-primary); color:inherit !important;
   line-height:1.9}
-.cs-badge {font-size:12px; margin-top:3px}
+.cs-badge {font-size:13px; margin-top:3px}
 .cs-steps li {margin:6px 0}
 .cs-quote {margin:6px 0; padding:6px 10px; border-left:3px solid #2563eb; background:rgba(37,99,235,.08);
   border-radius:6px; font-style:italic}
@@ -1330,6 +1330,6 @@ if __name__ == "__main__":
     build().launch(
         server_name="0.0.0.0",
         server_port=int(os.environ.get("PORT", 7860)),
-        theme=gr.themes.Soft(primary_hue="blue"),
+        theme=gr.themes.Soft(primary_hue="blue", text_size=gr.themes.sizes.text_lg),
         css=CSS,
     )
