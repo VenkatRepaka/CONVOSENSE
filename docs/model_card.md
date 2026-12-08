@@ -79,9 +79,12 @@ earlier conversation (up to its last 1,000 characters). The context can be an em
   the 103 validation conversations after each one. Validation macro F1 was 0.407, 0.320, 0.481, **0.503**,
   0.478, 0.456, so epoch 4 was best and later epochs overfit. The final model was then retrained from the base
   model on all 405 conversations for 4 epochs.
-- **Compared with Khurram Shafique's run:** he used the same base model, learning rate and batch size and kept
-  epoch 3 of 6. We added the earlier conversation as a second segment, because the guidelines tell annotators
-  to use it for short replies and sarcasm.
+- **Compared with Khurram Shafique's run:** the recipe is his: the same base model, the same input (the last
+  message paired with the earlier conversation, cut from the left), learning rate 3e-5, batch size 16, warm-up
+  with linear decay, a class-weighted loss and seed 42. What differs is small: our input limit is 256 tokens
+  where his was 192, we kept 4 epochs where he kept 3 (each chosen on validation from a 6-epoch run), and our
+  final model is retrained on train + validation. On the test set the two models score the same within noise
+  (0.461 and 0.464 macro F1).
 - **Hardware and time:** CPU only (16 threads); about 15 minutes for the final training run.
 - **Code:** `src/phase3/train_tone_model.py --mode select --epochs 6`, then `--mode final --epochs 4`.
 
