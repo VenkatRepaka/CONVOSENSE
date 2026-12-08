@@ -219,7 +219,7 @@ def classify(last: str, context: str, gold: str | None = None):
         return message_html("Please enter the customer's last message. It is the only required field.", "warn"), None
     if len(last) + len(context) > MAX_CHARS:
         return message_html(
-            f"That is {len(last) + len(context):,} characters. ConvoSense was trained on short tweets; "
+            f"That is {len(last) + len(context):,} characters. The model was trained on short tweets; "
             f"please keep the message and context under {MAX_CHARS:,} characters (trim the oldest turns first).",
             "warn",
         ), None
@@ -453,7 +453,7 @@ def read_results(name: str) -> list[dict]:
 
 def deployed_model_html() -> str:
     return f"""
-<div class="cs-card" style="--tone:#6366f1">
+<div class="cs-card" style="--tone:#2563eb">
   <div class="cs-kicker">The model in this app</div>
   <div class="cs-tone" style="font-size:26px">Fine-tuned Twitter-RoBERTa</div>
   <div class="cs-meaning"><code>{html.escape(MODEL_ID)}</code> on the Hugging Face Hub, fine-tuned from
@@ -990,11 +990,11 @@ def predict_json(last_message: str, context: str = "") -> dict:
 CSS = """
 .gradio-container {max-width: 1180px !important; margin: auto}
 #cs-hero {padding: 22px 26px; border-radius: 16px; color: #fff;
-  background: linear-gradient(120deg,#0f172a 0%,#1e3a8a 60%,#4338ca 100%)}
+  background: linear-gradient(120deg,#0f172a 0%,#1e3a8a 60%,#1d4ed8 100%)}
 #cs-hero h1 {margin:0; font-size: 30px; color:#fff}
 #cs-hero p {margin:6px 0 12px; opacity:.85; font-size:15px}
-.cs-legend {display:flex; flex-wrap:wrap; gap:8px}
-.cs-legend span {background:rgba(255,255,255,.12); border-radius:999px; padding:4px 10px; font-size:13px}
+.cs-legend {display:flex; flex-wrap:wrap; gap:12px; margin-top:4px}
+.cs-legend span {background:rgba(255,255,255,.14); border-radius:999px; padding:8px 18px; font-size:18px; font-weight:600}
 .cs-chat {display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:12px;
   background: var(--block-background-fill); border:1px solid var(--border-color-primary)}
 .cs-turn {display:flex; flex-direction:column; max-width:82%}
@@ -1003,7 +1003,7 @@ CSS = """
 .cs-bubble {padding:8px 12px; border-radius:14px; font-size:14px; line-height:1.35}
 .cs-customer .cs-bubble {background:#e2e8f0; color:#0f172a; border-bottom-left-radius:4px}
 .cs-agent .cs-bubble {background:#ff9900; color:#111; border-bottom-right-radius:4px}
-.cs-target .cs-bubble {background:#fff; color:#0f172a; outline:3px solid #6366f1}
+.cs-target .cs-bubble {background:#fff; color:#0f172a; outline:3px solid #2563eb}
 .cs-empty {opacity:.6; padding:24px; text-align:center; border:1px dashed var(--border-color-primary); border-radius:12px}
 .cs-card {border-radius:14px; padding:18px 20px; border:1px solid var(--border-color-primary);
   border-left:8px solid var(--tone,#94a3b8); background: var(--block-background-fill)}
@@ -1016,12 +1016,12 @@ CSS = """
 .cs-time {margin-top:10px; font-size:12px; opacity:.6}
 .cs-verdict {margin-top:12px; padding:8px 12px; border-radius:10px; font-weight:600}
 .cs-verdict b {color:inherit}
-#cs-why-btn {background:linear-gradient(90deg,#0d9488,#0891b2); color:#fff; border:none; font-weight:600}
-#cs-why-btn:hover {background:linear-gradient(90deg,#0f766e,#0e7490); color:#fff}
+#cs-why-btn {background:linear-gradient(90deg,#f59e0b,#d97706); color:#1c1917; border:none; font-weight:600}
+#cs-why-btn:hover {background:linear-gradient(90deg,#d97706,#b45309); color:#1c1917}
 .cs-verdict.ok {background:#dcfce7; color:#166534}
 .cs-verdict.bad {background:#fee2e2; color:#991b1b}
 .cs-msg.cs-warn {border-left-color:#f59e0b}
-.cs-notes {padding:14px 16px; border-radius:12px; background:rgba(99,102,241,.08); border:1px solid rgba(99,102,241,.25)}
+.cs-notes {padding:14px 16px; border-radius:12px; background:rgba(37,99,235,.08); border:1px solid rgba(37,99,235,.25)}
 .cs-notes p {margin:8px 0 0}
 .cs-pill {font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px}
 .cs-pill.correct {background:#dcfce7; color:#166534}
@@ -1031,18 +1031,18 @@ CSS = """
 .cs-bar {height:6px; border-radius:99px; background:rgba(148,163,184,.25); margin-bottom:3px; max-width:160px}
 .cs-bar div {height:100%; border-radius:99px}
 .cs-dim {opacity:.6}
-.cs-hl td {background:rgba(99,102,241,.14)}
+.cs-hl td {background:rgba(37,99,235,.14)}
 .cs-off td {opacity:.7}
 .cs-list {margin:6px 0 0 18px; padding:0}
 .cs-list li {margin:4px 0}
-.cs-pill.info {background:#e0e7ff; color:#3730a3}
+.cs-pill.info {background:#dbeafe; color:#1e40af}
 .cs-pill {white-space:nowrap}
 .cs-table a {white-space:nowrap}
 .cs-flow {display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; margin-bottom:8px}
 .cs-step {flex:1 1 180px; padding:14px; border-radius:12px; border:1px solid var(--border-color-primary);
   background: var(--block-background-fill)}
 .cs-step p {margin:6px 0 0; font-size:14px}
-.cs-num {width:26px; height:26px; border-radius:99px; background:#6366f1; color:#fff; display:flex;
+.cs-num {width:26px; height:26px; border-radius:99px; background:#2563eb; color:#fff; display:flex;
   align-items:center; justify-content:center; font-weight:700; margin-bottom:6px}
 .cs-arrow {align-self:center; font-size:22px; opacity:.5}
 .cs-words {font-size:20px; line-height:2.1}
@@ -1059,13 +1059,13 @@ CSS = """
   line-height:1.9}
 .cs-badge {font-size:12px; margin-top:3px}
 .cs-steps li {margin:6px 0}
-.cs-quote {margin:6px 0; padding:6px 10px; border-left:3px solid #6366f1; background:rgba(99,102,241,.08);
+.cs-quote {margin:6px 0; padding:6px 10px; border-left:3px solid #2563eb; background:rgba(37,99,235,.08);
   border-radius:6px; font-style:italic}
 """
 
 HERO = f"""
 <div id="cs-hero">
-  <h1>ConvoSense</h1>
+  <h1>Customer tone classification</h1>
   <p>Reads a customer-support conversation from Twitter and tells you the <b>tone of the customer's last message</b>:
   so a support team can spot who needs a human first.</p>
   <div class="cs-legend">{''.join(f'<span>{e} {s}</span>' for s, _, e, _ in TONES.values())}</div>
@@ -1122,7 +1122,7 @@ def load_examples() -> list[list[str]]:
 
 
 def build() -> gr.Blocks:
-    with gr.Blocks(title="ConvoSense: customer tone classifier") as demo:
+    with gr.Blocks(title="Customer tone classification") as demo:
         gr.HTML(HERO)
         gr.api(predict_json, api_name="predict")
         with gr.Tabs() as tabs:
@@ -1330,6 +1330,6 @@ if __name__ == "__main__":
     build().launch(
         server_name="0.0.0.0",
         server_port=int(os.environ.get("PORT", 7860)),
-        theme=gr.themes.Soft(primary_hue="indigo"),
+        theme=gr.themes.Soft(primary_hue="blue"),
         css=CSS,
     )
