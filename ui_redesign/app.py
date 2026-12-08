@@ -1,12 +1,15 @@
 """ConvoSense UI redesign (Gradio 6).
 
-Four tabs:
-  1. Try it        - chat-style preview of the conversation, a result card with a
-                     plain-language confidence band, and per-tone probability bars.
-  2. Demo tour     - five curated test-set conversations (3 correct, 2 mistakes),
-                     each showing the annotators' label next to the live prediction.
-  3. How it works  - pipeline, candidate comparison, how to read the confidence.
-  4. Limitations   - per-tone recall on the test set and known failure patterns.
+Seven tabs:
+  1. Try it               - chat-style preview of the conversation, a result card with a
+                            plain-language confidence band, and per-tone probability bars.
+  2. Why this label?      - which words and turns move the score (delete one at a time).
+  3. Demo tour            - five curated test-set conversations (3 correct, 2 mistakes),
+                            each showing the annotators' label next to the live prediction.
+  4. Dataset              - browse train / validation / test, with the model's test answers.
+  5. Models & leaderboard - the deployed model, the candidate comparison, every competition run.
+  6. How it works         - pipeline, the five tones, how to read the confidence, the API.
+  7. Limitations          - per-tone recall on the test set and known failure patterns.
 
 The model runs in this process. It is the fine-tuned Twitter-RoBERTa defined in
 ``app/convosense_tone.py`` (the same input formatting the model was trained with),
@@ -46,6 +49,8 @@ DATASET_ID = os.environ.get("DATASET_ID", "Lucifix/convosense-customer-tone")
 # A copy of those three files ships with the app, so it needs no download and runs the same everywhere.
 DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).resolve().parent / "dataset"))
 MAX_CHARS = 2000  # longer input gets a helpful error, not a crash
+# Public address of the deployed app, shown in the API example (override with APP_URL when hosting elsewhere).
+APP_URL = os.environ.get("APP_URL", "https://convosense-tone-404093821594.us-central1.run.app/")
 
 # Tone metadata: short name, colour, emoji, one-line meaning for non-experts.
 TONES = {
@@ -70,7 +75,8 @@ RECALL = {  # correct / total on the test set, by annotator (gold) label
     "Neutral or informational": (3, 16),
 }
 
-# Demo tour: real test-set items. "gold" is the label from our weighted annotator vote.
+# Demo tour: real test-set items, with the earlier turns shortened. "gold" is the label in the dataset
+# (one annotator for steps 1, 3, 4 and 5; a weighted vote of seven for step 2).
 TOUR = [
     {
         "title": "1 · A clear thank-you",
@@ -110,7 +116,7 @@ TOUR = [
         "context": "[customer] - I was triple billed. When I emailed customer service I received a curt response. I called and was treated even more rudely. | [agent] - This isn't what we like to hear!",
         "last": "If my account is not fixed or credit not received after the items are returned I will reach out. I will never shop with Amazon again.",
         "gold": "Frustrated or complaining",
-        "talk": "Here the model may be the one that is right. Our guidelines say a threat to switch to a competitor ('I will never shop with Amazon again') makes a message Escalatory. Our annotators' weighted vote still said Frustrated. Frustrated vs Escalatory is the boundary they disagreed on most (alpha = 0.43), and Frustrated is the model's weakest class: only 11 of 43 caught. Some of those misses are label noise, not model errors.",
+        "talk": "Here the model may be the one that is right. Our guidelines say a threat to switch to a competitor ('I will never shop with Amazon again') makes a message Escalatory. The annotator who labeled it still said Frustrated. Frustrated vs Escalatory is the boundary our annotators disagreed on most (overall agreement: alpha = 0.43), and Frustrated is the model's weakest class: only 11 of 43 caught. Some of those misses are label noise, not model errors.",
     },
 ]
 
@@ -366,7 +372,7 @@ def overview_html() -> str:
         body += f"<tr><td>{emoji} {short}</td>{cells}</tr>"
     total = sum(len(r) for r in data.values())
     return (f'<div class="cs-card"><b>{total} AmazonHelp conversations</b>, each labeled by our annotators '
-            f'(weighted vote). Source: <code>{DATASET_ID}</code> on the Hugging Face Hub (a copy ships with this app), the same conversations as the Kaggle competition.'
+            f'(one annotator for most; a weighted vote for the 30 that every annotator labeled). Source: <code>{DATASET_ID}</code> on the Hugging Face Hub (a copy ships with this app), the same conversations as the Kaggle competition.'
             f'<table class="cs-table"><tr><th>Tone</th>{head}</tr>{body}</table></div>')
 
 
@@ -1042,7 +1048,7 @@ HERO = f"""
 EXAMPLES = [
     ["Thank you!! You guys are the best, the replacement arrived this morning.", "[customer] - My headphones arrived broken | [agent] - Sorry about that! We've sent a replacement."],
     ["How do I change the delivery address on an order I already placed?", ""],
-    ["This is the third time my package is 'out for delivery' and it never shows up.", "[customer] - Where is my package? | [agent] - Sorry for the delay, it should arrive today."],
+    ["This is the third time my package is 'out for delivery' and never shows up. Still waiting.", "[customer] - Where is my package? | [agent] - Sorry for the delay! It's out for delivery today."],
     ["I want a manager NOW. Refund me today or I'm cancelling Prime.", "[customer] - I was charged twice for one order | [agent] - Please fill this form: [link]"],
     ["Thanks Amazon... great job losing my package again 🙄", "[customer] - My order says delivered but it's not here | [agent] - Sorry! Please check with neighbours."],
 ]
@@ -1114,7 +1120,8 @@ def build() -> gr.Blocks:
 
             # ---------------- Demo tour
             with gr.Tab("Demo tour"):
-                gr.Markdown("Five real conversations from our **held-out test set**. The model never saw them in training. "
+                gr.Markdown("Five real conversations from our **held-out test set** (earlier turns shortened to fit the screen). "
+                            "The model never saw them in training. "
                             "Each one shows what our annotators said and what the model says, live.")
                 step = gr.State(0)
                 with gr.Row():
@@ -1174,9 +1181,10 @@ def build() -> gr.Blocks:
                 gr.HTML(tones_html())
                 gr.Markdown(f"""
 ### Where the labels come from
-506 real AmazonHelp conversations from Twitter (2017) were each labeled by our annotators
-(7 students, ARI 410/510, UM-Flint, Team 9) following our written guidelines. Each conversation's final label is a
-weighted vote, giving more weight to annotators who agreed more with the others. Agreement between annotators was
+506 real AmazonHelp conversations from Twitter (2017) were labeled by our annotators
+(7 students, ARI 410/510, UM-Flint, Team 9) following our written guidelines. Most conversations (476) were labeled by
+one annotator. The 30 that every annotator labeled got their final label from a weighted vote, giving more weight to
+annotators who agreed more with the others. Agreement between annotators on those 30 was
 moderate (Krippendorff's alpha 0.43): the tones overlap, so people disagree too. The model was trained on 405 of them
 and tested on the other 101. Browse them all in the **Dataset** tab.
 
@@ -1203,7 +1211,7 @@ endpoint returns plain JSON:
 ```python
 from gradio_client import Client
 
-client = Client("https://YOUR-APP-URL/")  # the address of this page
+client = Client("{APP_URL}")
 result = client.predict(
     "I want a refund today or I'm cancelling Prime.",   # customer's last message
     "[customer] - I was charged twice | [agent] - Please fill this form: [link]",  # earlier turns, or ""

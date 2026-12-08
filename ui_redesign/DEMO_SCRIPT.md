@@ -21,7 +21,7 @@ Cloud Run (which passes the port in `$PORT`; the app reads it).
 
 ## Before you present (10 minutes before)
 
-1. Open the app and press **Classify tone** once: Cloud Run scales to zero, so the first request takes ~5 s. Warm it up so the audience never sees that.
+1. Open the app and press **Classify tone** once to check it answers. One server instance is kept running, so there is normally no start-up wait.
 2. Open the **Demo tour** tab in one browser tab and **Try it** in a second.
 3. Zoom the browser to 125–150% so the back row can read the result card.
 4. Have a screen recording of the tour as a backup in case the Wi-Fi fails.
@@ -35,7 +35,7 @@ Cloud Run (which passes the port in `$PORT`; the app reads it).
 | 2:00–2:30 | Demo tour → 1 | Run step 1. | "The customer started angry, but the last message is grateful: Appreciative, 88%, matches our annotators." |
 | 2:30–2:50 | Demo tour → 3 | Run step 3. | "This is the one a support team cares about: refusing the form, 'sick and tired'. Escalatory." |
 | 2:50–3:40 | Demo tour → 4, then **Why this label?** | Run step 4. Point at the red ✗ box. Then open **Why this label?**, click this conversation under "Demo-tour conversations", press Explain: "thank" lights up green (+12%). Switch "Explain which tone?" to Help-seeking: "thank" turns red. | "Here it's wrong, and confidently: 81% Appreciative. Our own guidelines warn about this trap: a polite 'thank you' is a courtesy, not appreciation. The customer is still waiting for help, so annotators said Help-seeking. The model learned 'thank you' as the strongest Appreciative cue." |
-| 3:40–4:20 | Demo tour → 5 | Run step 5. | "Our guidelines say threatening to switch to a competitor is Escalatory, which is what the model said. The annotators' vote said Frustrated. This is the boundary annotators disagreed on most (alpha 0.43): some 'mistakes' are label noise. Frustrated is also the model's weakest tone: 11 of 43." |
+| 3:40–4:20 | Demo tour → 5 | Run step 5. | "Our guidelines say threatening to switch to a competitor is Escalatory, which is what the model said. The annotator who labeled it said Frustrated. This is the boundary annotators disagreed on most (alpha 0.43): some 'mistakes' are label noise. Frustrated is also the model's weakest tone: 11 of 43." |
 | 4:20–4:45 | Try it | Ask the audience for a message, or type one, e.g. `Thanks Amazon... great job losing my package again 🙄`. | Sarcasm: it says Frustrated at only 44%, flagged **Low** confidence. Point at the **with vs without context** box: from the message alone it says Escalatory (51%); the earlier turns move it to Frustrated. "Context matters, and low confidence means treat it as a toss-up: the UI tells you both." |
 | 4:45–5:00 | Footer | Click **Use via API**. | "Every button is an API; the Python snippet is in our README. Link is in #apps, up for 48 hours." |
 

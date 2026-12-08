@@ -55,13 +55,26 @@ moderately), so read section 5 before relying on it.
 
 Open **https://convosense-tone-404093821594.us-central1.run.app**
 
-1. Paste the customer's final message into **Customer's last message**.
-2. Optionally paste the earlier turns into **Earlier conversation**, one after another, like
+1. On the **Try it** tab, paste the customer's final message into **Customer's last message**.
+2. Optionally open **Earlier conversation** and paste the earlier turns, one after another, like
    `[customer] - My order never arrived | [agent] - Sorry! Please DM us your order number.`
    Context helps most with short replies ("ok", "thanks") and with sarcasm.
 3. Click **Classify tone**, or click one of the five examples under the form first.
 
-You get the predicted tone, a bar for each of the five tones, and a sentence explaining the result.
+You get a result card with the predicted tone, what that tone means, the confidence with a High / Medium /
+Low band, and the runner-up tone; a bar for each of the five tones; and, when you gave context, a box showing
+how the answer changes with and without it.
+
+The other tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Why this label?** | Which words and earlier turns moved the score. The app deletes one word at a time and asks the model again |
+| **Demo tour** | Five real test conversations, three the model gets right and two it gets wrong, each with the annotators' label |
+| **Dataset** | All 506 conversations by split and tone; for the test split, the model's answer next to the annotators' |
+| **Models & leaderboard** | The model in the app, the candidate comparison, and every competition run scored on the full test set |
+| **How it works** | The pipeline, the five tones, how to read the confidence, and the API |
+| **Limitations** | How often each tone is caught, and the known failure patterns |
 
 A prediction takes about 0.2 seconds. One server instance is kept running, so there is normally no start-up
 wait.
@@ -73,15 +86,16 @@ wait.
   right about 3 times out of 4 (10 of 13); predictions between 50% and 65% were right about half the time
   (16 of 34); predictions below 50% were right only about 1 time in 3 (19 of 53). Half of all predictions are
   below 50%.
-- **Below 50%**, the app also names its second choice. Treat the answer as "one of these two".
+- **The band** on the result card follows those numbers: High (80% or more), Medium (50% to 80%) and Low
+  (under 50%). The card always names the runner-up tone; below 50%, treat the answer as "one of these two".
 
 ### Example inputs and outputs
 
 | Customer's last message | Earlier conversation | Output |
 | --- | --- | --- |
-| Thank you!! You guys are the best, the replacement arrived this morning | customer: headphones arrived broken; agent: sent a free replacement | **Appreciative or positive**, 91% |
-| I want a manager NOW. Refund me today or I'm cancelling Prime and reporting this as fraud. | customer was charged twice and got no answer | **Escalatory or requesting immediate resolution**, 67% |
-| Thanks Amazon... great job losing my package again | customer: order says delivered but is not here; agent: please wait 36 hours | **Frustrated or complaining**, 42% (second choice: Escalatory, 39%) |
+| Thank you!! You guys are the best, the replacement arrived this morning. | customer: headphones arrived broken; agent: sent a replacement | **Appreciative**, 91%, High |
+| I want a manager NOW. Refund me today or I'm cancelling Prime. | customer was charged twice; agent: please fill this form | **Escalatory**, 65%, Medium (runner-up: Frustrated, 24%) |
+| Thanks Amazon... great job losing my package again 🙄 | customer: order says delivered but is not here; agent: please check with neighbours | **Frustrated**, 44%, Low (runner-up: Escalatory, 31%) |
 
 The third one is the interesting case: the words are "thanks" and "great job", but the model reads the
 sarcasm from the context and does not call it appreciative.
@@ -101,33 +115,36 @@ client = Client(
     "https://convosense-tone-404093821594.us-central1.run.app/",
     httpx_kwargs={"timeout": 120},  # generous, in case a new server instance has to start
 )
-probabilities, explanation = client.predict(
+result = client.predict(
     "Still no refund after two weeks. This is ridiculous.",                          # customer's last message
     "[customer] - Where is my refund? | [agent] - It can take 5-7 business days.",   # earlier conversation (optional, "" for none)
-    api_name="/classify",
+    api_name="/predict",
 )
-print(probabilities["label"])
-for item in probabilities["confidences"]:
-    print(f'{item["confidence"]:.2f}  {item["label"]}')
+print(result["tone"], result["confidence"], result["confidence_band"])
+for tone, probability in result["probabilities"].items():
+    print(f"{probability:.2f}  {tone}")
 ```
 
 Output:
 
 ```text
-Escalatory or requesting immediate resolution
-0.56  Escalatory or requesting immediate resolution
-0.31  Frustrated or complaining
+Escalatory or requesting immediate resolution 0.5617 Medium
+0.01  Appreciative or positive
 0.08  Neutral or informational
 0.04  Help-seeking or asking a question
-0.01  Appreciative or positive
+0.31  Frustrated or complaining
+0.56  Escalatory or requesting immediate resolution
 ```
+
+`/predict` returns plain JSON: `tone`, `confidence`, `confidence_band`, `probabilities` (all five tones) and
+`seconds`.
 
 (This is also an example of the model's most common mistake: most people would call this message
 Frustrated, not Escalatory. See section 5.)
 
 The "Use via API" link at the bottom of the app shows the same call for JavaScript and `curl`.
-Bad input (an empty message, a message with no words, more than 2,000 characters) returns an error with a
-message that says what to fix.
+Bad input (an empty message, a message with no words, or more than 2,000 characters of message and context
+together) returns an error with a message that says what to fix.
 
 ### Run it on your own computer
 
@@ -135,14 +152,18 @@ You need Python 3.11 and about 2 GB of free disk space. No API key or account is
 
 ```bash
 git clone https://github.com/VenkatRepaka/CONVOSENSE.git
-cd CONVOSENSE/app
-pip install -r requirements.txt
-python app.py
+cd CONVOSENSE
+pip install -r ui_redesign/requirements.txt
+python ui_redesign/app.py
 ```
 
 Then open http://127.0.0.1:7860. The first start downloads the model (about 500 MB) from the Hugging Face Hub.
 
-With Docker instead: `docker build -t convosense app` and `docker run -p 7860:7860 convosense`.
+With Docker instead, from the repository root: `docker build -f ui_redesign/Dockerfile -t convosense-ui .` and
+`docker run -p 7860:7860 convosense-ui`.
+
+[app/](app/) holds an earlier, single-page version of the interface (`cd app`, `pip install -r requirements.txt`,
+`python app.py`). It uses the same model and gives the same predictions.
 
 ## 3. Documentation
 
@@ -159,8 +180,8 @@ flowchart TD
     G --> H["Output: tone name, confidence bars,<br/>plain-language explanation"]
 ```
 
-- **Interface and API:** [Gradio](https://www.gradio.app/) ([app/app.py](app/app.py)). The same function serves the web
-  page and the API.
+- **Interface and API:** [Gradio](https://www.gradio.app/) ([ui_redesign/app.py](ui_redesign/app.py)). The web page
+  and the `/predict` API run the same input checks and the same model call.
 - **Input formatting and prediction:** [app/convosense_tone.py](app/convosense_tone.py). The training script imports
   this same file, so text is prepared identically in training and in the app.
 - **Model:** [`Lucifix/convosense-tone-roberta`](https://huggingface.co/Lucifix/convosense-tone-roberta), loaded from
@@ -169,7 +190,7 @@ flowchart TD
   fine-tuned on our data. Details are in the [model card](docs/model_card.md).
 - **Data:** the [ConvoSense dataset](https://huggingface.co/datasets/Lucifix/convosense-customer-tone), 506 labeled
   conversations (302 train, 103 validation, 101 test). Details are in the [dataset card](docs/dataset_card.md).
-- **Hosting:** Google Cloud Run, built from [app/Dockerfile](app/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
+- **Hosting:** Google Cloud Run, built from [ui_redesign/Dockerfile](ui_redesign/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
   instance always running and at most 2.
 - **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 0.5 to 0.7 seconds
   including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
@@ -313,7 +334,8 @@ runs through code on every item.
 ### Repository layout
 
 ```text
-app/                    The system: Gradio app, shared model code, Dockerfile, pinned requirements
+ui_redesign/            The system: the deployed Gradio app, its Dockerfile, pinned requirements, demo script
+app/                    Shared model code (convosense_tone.py) and the earlier single-page app
 src/phase3/             Train the model, run the LLM baseline, compare candidates, score submissions
 src/pipeline/           Phase 1: build conversations from the raw tweets
 src/annotation_analysis/ Phase 2a: agreement and ground-truth labels
@@ -363,8 +385,9 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
   and the label-distribution analysis.
 - **Competition:** the stratified train / validation / test split, the Kaggle competition, and three baselines.
 - **This system:** our own training code for the final model, the full-coverage LLM baseline, the candidate
-  comparison, the Gradio app with its input checks and API, the Docker image and the Cloud Run deployment,
-  and the dataset card, model card and this guide.
+  comparison, the Gradio app (input checks, word-by-word explanations, demo tour, dataset browser,
+  leaderboard and API), the Docker image and the Cloud Run deployment, and the dataset card, model card and
+  this guide.
 
 **What came from others**
 
