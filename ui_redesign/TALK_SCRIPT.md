@@ -27,7 +27,7 @@ The demo uses tour steps 1 and 4 (both real test messages), so check them once b
 
 ## 0:55 – 1:20 · From 2.8 million tweets to 506 labeled conversations
 
-**Show: in the Dataset tab, pick Split = Test, then click a row to read it.**
+**Show: in the Dataset tab, pick Split = Test, then click a row to read it.** The whole thread opens on the right; any replies after the highlighted message are dimmed, because the model doesn't read them.
 
 > We kept only **Amazon's support account**, cleaned the text, and kept real back-and-forth chats. That
 > left about **25,000 conversations**. **Seven of us annotated** them using rules we wrote, and we ended up
@@ -81,7 +81,7 @@ The demo uses tour steps 1 and 4 (both real test messages), so check them once b
 > The model says **Appreciative**, 63%. But look, they're clearly still **asking for help**. That's our label:
 > **Help-seeking**. Their earphones broke, and the return window has expired.
 
-**Click: Why this label? tab, click this conversation under "Demo-tour conversations", then Explain.**
+**Click: Why this label? tab → open "Demo-tour conversations: click one, then Explain" → click the "Ok. Thanks…" row. The section closes and the page scrolls to the form. Click Explain.**
 
 > So why did it get it wrong? Look at the top: **one word decides it**. Without "Thanks", Appreciative drops
 > from 63% to 22%, and the model says Help-seeking. In our training data, messages with "thank" are labeled
