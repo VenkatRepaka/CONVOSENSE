@@ -7,6 +7,17 @@ About 693 spoken words: about 4½ minutes of talking plus 20–30 seconds of cli
 Before you start: open the app, press **Classify tone** once (so it's warmed up), then go to the **Dataset** tab.
 The demo uses tour steps 1 and 4 (both real test messages), so check them once before you start.
 
+The handout asks the demo to cover three things. Where each one is in this script:
+
+| Handout asks for | Where in this script |
+| --- | --- |
+| The task and the dataset | 0:00 – 1:55 (Dataset tab) |
+| The results and why we chose this approach | 1:55 – 3:25 (Models & leaderboard tab) |
+| One input the app gets right | 3:25 – 4:35, tour step 1: Appreciative, 88%, same as our label |
+| One input the app gets wrong | 3:25 – 4:35, tour step 4: the model says Appreciative (63%), our label is Help-seeking |
+
+If you run short of time, cut the **Why this label?** part, never the mistake itself.
+
 ---
 
 ## 0:00 – 0:55 · The data: where it's from and why we picked it
@@ -70,12 +81,12 @@ The demo uses tour steps 1 and 4 (both real test messages), so check them once b
 
 ## 3:25 – 4:35 · Live demo: one it gets right, one it gets wrong
 
-**Show: Demo tour tab, click "1 · A clear thank-you".**
+**Show: Demo tour tab, click "1 · A clear thank-you", then click Run the model.** The answer only appears after **Run the model**. Point at the green "✓ Matches our annotators' label" line.
 
 > Let's try some real test messages. "Just spoke and it got resolved in a minute!! Thanks a lot." The model says **Appreciative**, 88% sure,
 > and our annotator said the same. Correct!
 
-**Click: "4 · Mistake: the 'thanks' trap".**
+**Click: "4 · Mistake: the 'thanks' trap", then click Run the model again.** Point at the red "✗ Differs from our annotators' label: Help-seeking" line.
 
 > Now one it gets wrong. "Ok. Thanks. It would be great if you could help me with customer care detail."
 > The model says **Appreciative**, 63%. But look, they're clearly still **asking for help**. That's our label:
@@ -83,7 +94,7 @@ The demo uses tour steps 1 and 4 (both real test messages), so check them once b
 
 **Click: Why this label? tab → open "Demo-tour conversations: click one, then Explain" → click the "Ok. Thanks…" row. The section closes and the page scrolls to the form. Click Explain.**
 
-> So why did it get it wrong? Look at the top: **one word decides it**. Without "Thanks", Appreciative drops
+> So why did it get it wrong? Look at the top: **one word does most of it**. Without "Thanks", Appreciative drops
 > from 63% to 22%, and the model says Help-seeking. In our training data, messages with "thank" are labeled
 > Appreciative more than anything else. So the model learned "thanks" means happy, and it misses the request
 > right after it. Our own rules warn about this: a polite thanks is not real appreciation.
