@@ -13,7 +13,7 @@ ARI 410/510 project, Team 9 (Venkat Repaka, Vishnu, Roshkrishna Ranjith), Univer
 | **Model** and model card | https://huggingface.co/Lucifix/convosense-tone-roberta ([card in this repo](docs/model_card.md)) |
 | **Dataset** and dataset card | https://huggingface.co/datasets/Lucifix/convosense-customer-tone, all three splits with labels ([card in this repo](docs/dataset_card.md)) |
 | **Annotation guidelines** | [Customer Tone Annotation Guidelines.md](Customer%20Tone%20Annotation%20Guidelines.md) |
-| **Code** | this repository: [app/](app/) (the system), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
+| **Code** | this repository: [ui_redesign/](ui_redesign/) (the system), [app/](app/) (an earlier single-page version), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
 | **How the data was built** | [docs/data_pipeline.md](docs/data_pipeline.md), [docs/ground_truth_method.md](docs/ground_truth_method.md) |
 
 **Content warning:** the conversations are real public tweets to Amazon's support account. Some contain
@@ -59,7 +59,7 @@ Open **https://convosense-tone-404093821594.us-central1.run.app**
 2. Optionally open **Earlier conversation** and paste the earlier turns, one after another, like
    `[customer] - My order never arrived | [agent] - Sorry! Please DM us your order number.`
    Context helps most with short replies ("ok", "thanks") and with sarcasm.
-3. Click **Classify tone**, or click one of the five examples under the form first.
+3. Click **Classify tone**. Or first open one of the two example sections above the form and click a row.
 
 You get a result card with the predicted tone, what that tone means, the confidence with a High / Medium /
 Low band, and the runner-up tone; a bar for each of the five tones; and, when you gave context, a box showing
@@ -91,14 +91,21 @@ wait.
 
 ### Example inputs and outputs
 
-| Customer's last message | Earlier conversation | Output |
-| --- | --- | --- |
-| Thank you!! You guys are the best, the replacement arrived this morning. | customer: headphones arrived broken; agent: sent a replacement | **Appreciative**, 91%, High |
-| I want a manager NOW. Refund me today or I'm cancelling Prime. | customer was charged twice; agent: please fill this form | **Escalatory**, 65%, Medium (runner-up: Frustrated, 24%) |
-| Thanks Amazon... great job losing my package again 🙄 | customer: order says delivered but is not here; agent: please check with neighbours | **Frustrated**, 44%, Low (runner-up: Escalatory, 31%) |
+All five are real conversations from our test set (the **Demo** section of the **Try it** tab). The output is
+the model's actual answer; "Our label" is what the annotators chose.
 
-The third one is the interesting case: the words are "thanks" and "great job", but the model reads the
-sarcasm from the context and does not call it appreciative.
+| Customer's last message | Earlier conversation (short) | Output | Our label |
+| --- | --- | --- | --- |
+| Just spoke and it got resolved in a minute !! Thanks alot | customer: a game needs an Xbox 360 hard drive and can't be returned; agent: please report it to our support team | **Appreciative**, 88%, High (runner-up: Help-seeking, 7%) | Appreciative ✓ |
+| I don't have time to fill any of your forms. I am sick and tired of you | customer: pls look into this asap; agent: please fill this form; we can't access your account via Twitter | **Escalatory**, 59%, Medium (runner-up: Frustrated, 30%) | Escalatory ✓ |
+| Ok. Thanks It would be great if you could help me with customer care detail | customer: an earphone stopped working; agent: the return window has expired, contact the manufacturer | **Appreciative**, 63%, Medium (runner-up: Help-seeking, 25%) | Help-seeking ✗ |
+| the service center confirmed the product is not genuine. I believe I have explained enough and its you who'll tell me wht went wrong | customer: bought a phone that is not genuine; agent: could you let me know what went wrong? | **Escalatory**, 45%, Low (runner-up: Frustrated, 36%) | Frustrated ✗ |
+| Okay 😮... But hey.. thanks for your ears 🙄 | customer: wants white earphones swapped for black ones; agent: replacements can't be done | **Appreciative**, 82%, High (runner-up: Help-seeking, 10%) | Help-seeking ✗ |
+
+The mistakes show the model's weak spots. In the third row, "Thanks" outweighs the request that follows it
+(deleting that one word turns the answer into Help-seeking). In the fourth, Frustrated and Escalatory are
+close, and five of seven annotators chose Frustrated. In the last row, the model misses the sarcasm: it reads
+"thanks" and does not notice the 🙄.
 
 ### Use it from code (API)
 
@@ -412,7 +419,7 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
   Argos Translate (language filtering), Claude Opus 5.5 through the Anthropic API (LLM baseline), Google
   Cloud Run (hosting).
 - **Generative AI:** Claude Code was used to write and debug code and to draft documentation; see the team's
-  generative AI statement.
+  generative AI statement, [AI_LOG.md](AI_LOG.md).
 
 ## 5. Limitations
 
