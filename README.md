@@ -13,8 +13,9 @@ ARI 410/510 project, Team 9 (Venkat Repaka, Vishnu, Roshkrishna Ranjith), Univer
 | **Model** and model card | https://huggingface.co/Lucifix/convosense-tone-roberta ([card in this repo](docs/model_card.md)) |
 | **Dataset** and dataset card | https://huggingface.co/datasets/Lucifix/convosense-customer-tone, all three splits with labels ([card in this repo](docs/dataset_card.md)) |
 | **Annotation guidelines** | [Customer Tone Annotation Guidelines.md](Customer%20Tone%20Annotation%20Guidelines.md) |
-| **Code** | this repository: [ui/](ui/) (the system), [app/](app/) (an earlier single-page version), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
+| **Code** | this repository: [ui/](ui/) (the system), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
 | **How the data was built** | [docs/data_pipeline.md](docs/data_pipeline.md), [docs/ground_truth_method.md](docs/ground_truth_method.md) |
+| **Agreement, split and baselines** | [docs/annotation_to_baselines.md](docs/annotation_to_baselines.md) (agreement metrics, the split and the baseline decisions, with reasons), [docs/baselines_method.md](docs/baselines_method.md) (how the three baselines were built and chosen) |
 
 **Content warning:** the conversations are real public tweets to Amazon's support account. Some contain
 profanity and angry language.
@@ -179,9 +180,6 @@ Then open http://127.0.0.1:7860. The first start downloads the model (about 500 
 
 With Docker instead, from the repository root: `docker build -f ui/Dockerfile -t convosense-ui .` and
 `docker run -p 7860:7860 convosense-ui`.
-
-[app/](app/) holds an earlier, single-page version of the interface (`cd app`, `pip install -r requirements.txt`,
-`python app.py`). It uses the same model and gives the same predictions.
 
 ## 3. Documentation
 
@@ -353,7 +351,7 @@ runs through code on every item.
 
 ```text
 ui/                     The system: the deployed Gradio app, its Dockerfile, pinned requirements, demo script
-app/                    Shared model code (convosense_tone.py) and the earlier single-page app
+app/                    Shared model code (convosense_tone.py), used by the system and the training script
 src/phase3/             Train the model, run the LLM baseline, compare candidates, score submissions
 src/pipeline/           Phase 1: build conversations from the raw tweets
 src/annotation_analysis/ Phase 2a: agreement and ground-truth labels
@@ -362,7 +360,7 @@ src/competition/        Phase 2a: build the Kaggle files
 competition/            Train / validation / test files, splits, baseline and Phase 3 submissions, list of all runs
 baselines/              Baseline scores; baselines/llm_claude/ holds the cached LLM responses
 outputs/                Agreement scores, label distributions, Phase 3 leaderboard and comparison tables
-docs/                   Dataset card, model card, data pipeline, ground-truth method, course handouts
+docs/                   Dataset card, model card, data pipeline, ground-truth method, earlier phase materials
 ```
 
 ### Reproducing the model and the comparison

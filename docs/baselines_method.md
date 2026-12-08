@@ -1,6 +1,6 @@
 # How the baselines were derived
 
-This is a reference for step 6 of `docs/ARI410-510_Project_Leaderboard.pdf`, "Create Baselines". It covers the dummy baseline and the trained model, which both go on the Kaggle leaderboard as Benchmarks. The LLM baseline is not covered here.
+This document covers the dummy baseline and the trained model, which both go on the Kaggle leaderboard as Benchmarks. The LLM baseline is not covered here.
 
 Code: `src/baselines/train_baselines.py`. Run it from the repository root after `src/competition/prepare_competition_files.py`:
 
@@ -8,11 +8,11 @@ Code: `src/baselines/train_baselines.py`. Run it from the repository root after 
 /opt/anaconda3/bin/python src/baselines/train_baselines.py
 ```
 
-## 1. What the assignment asks for
+## 1. What the baselines cover
 
-| Requirement | What we did |
+| Baseline | What we did |
 | --- | --- |
-| A dummy baseline: random or majority, "whichever of these two gives the best performance" | Built both, compared them on validation, and kept random |
+| A dummy baseline: random or majority, whichever performs better | Built both, compared them on validation, and kept random |
 | At least one simple trained model | TF-IDF features with logistic regression |
 | Put the dummy and trained baselines on the leaderboard as Benchmarks | `competition/submissions/dummy_baseline.csv` and `competition/submissions/logistic_regression.csv` |
 
@@ -61,7 +61,7 @@ All 20 seeds are in `baselines/random_baseline_seeds.csv`.
 
 ## 6. Choosing the dummy
 
-The assignment says to keep whichever dummy does better. The comparison uses validation, with the 20-seed mean standing in for random, so that one draw can't decide it:
+We keep whichever dummy does better. The comparison uses validation, with the 20-seed mean standing in for random, so that one draw can't decide it:
 
 | Dummy | Validation macro F1 |
 | --- | ---: |
@@ -165,7 +165,7 @@ The full-test score is not a number anyone sees on Kaggle. When talking to class
 | **Logistic regression, public leaderboard** | **0.398** |
 | Logistic regression, private leaderboard | 0.463 |
 | Logistic regression, full test | 0.428 |
-| LLM zero-shot, GPT-5 (50 test items; see `docs/steps_2_to_6.md`) | 0.447 |
+| LLM zero-shot, GPT-5 (50 test items; see `docs/annotation_to_baselines.md`) | 0.447 |
 
 All of these are scored on test or validation conversations. The annotator result below is on a different set, so it is kept out of this table.
 
@@ -198,47 +198,7 @@ Caveats:
 - The result rests on only 30 conversations, and the per-annotator scores range from 0.457 to 0.563, so treat 0.498 as rough.
 - The 30 shared conversations were not a random sample. `src/pipeline/make_overlap_annotator_packages.py` picked cases a rule-based checker rated as clear-cut, six per estimated tone. Annotators may agree less on the rest of the data.
 - The weights come from all seven annotators, including the one held out. A strict version would recompute the weights without them. Weights only matter on ties, so the effect is small.
-- This number is not produced by any script yet. To regenerate it, run the snippet below from the repository root. It needs the local `annotation_submissions/` folder, which is not in git.
-
-```python
-import glob, json, os
-import numpy as np
-import pandas as pd
-from sklearn.metrics import f1_score
-
-rows = []
-for folder in sorted(glob.glob("annotation_submissions/annotator_*")):
-    path = folder + "/annotations.jsonl"
-    if not os.path.isfile(path):  # annotator_07 has only Potato's export
-        path = folder + "/exports/jsonl/annotations.jsonl"
-    for line in open(path, encoding="utf-8"):
-        record = json.loads(line)
-        label = next(iter(record["labels"]["conversation_sense"]))
-        rows.append((str(record["instance_id"]), os.path.basename(folder), label))
-matrix = pd.DataFrame(rows, columns=["id", "annotator", "label"]).pivot(
-    index="id", columns="annotator", values="label"
-)
-shared = matrix[matrix.notna().sum(axis=1) >= 5]
-weights = pd.read_csv("outputs/annotator_reliability_weights.csv").set_index(
-    "annotator_id"
-)["reliability_weight"]
-
-for held_out in shared.columns:
-    truth, predicted = [], []
-    for _, row in shared.iterrows():
-        if pd.isna(row[held_out]):
-            continue
-        others = row.drop(held_out).dropna()
-        totals = others.groupby(others).apply(lambda votes: weights[votes.index].sum())
-        truth.append(totals.idxmax())
-        predicted.append(row[held_out])
-    print(
-        held_out,
-        len(truth),
-        round(f1_score(truth, predicted, average="macro", zero_division=0), 3),
-        round(float(np.mean(np.array(truth) == np.array(predicted))), 3),
-    )
-```
+- The table is produced by `src/annotation_analysis/annotator_vs_consensus.py`, which writes `outputs/annotator_vs_consensus.csv`. Run it from the repository root after `src/annotation_analysis/determine_ground_truth.py`. It needs the local `annotation_submissions/` folder, which is not in git.
 
 ### Why the task scores low
 
@@ -249,7 +209,7 @@ for held_out in shared.columns:
 
 ### Why it's the right kind of baseline
 
-The assignment says the trained model "does not need to be a strong model; it is a reference point for everyone else." A useful benchmark:
+The trained model does not need to be strong: it is a reference point for everyone else. A useful benchmark:
 
 - clearly beats the dummy, which shows the task is learnable (0.398 vs. 0.266 on the public leaderboard; 0.463 vs. 0.148 on the private one), and
 - leaves visible room for other teams. On the same 50 test conversations, GPT-5 zero-shot scores 0.45 and logistic regression scores 0.30, so a stronger model already does better.
@@ -287,6 +247,7 @@ Suggested wording for the talk:
 | `baselines/per_class_f1.csv` | F1 by model, split and tone | Yes |
 | `baselines/logistic_regression_search.csv` | The six-setting grid | Yes |
 | `baselines/random_baseline_seeds.csv` | Validation and test score for seeds 0–19 | Yes |
+| `outputs/annotator_vs_consensus.csv` | Each annotator's macro F1 and accuracy against the others (from `src/annotation_analysis/annotator_vs_consensus.py`) | Yes |
 
 Code locations in `src/baselines/train_baselines.py`:
 
@@ -301,4 +262,4 @@ Code locations in `src/baselines/train_baselines.py`:
 | `_fit_logistic_regression` | 315 | TF-IDF + logistic regression pipeline |
 | `_macro_f1` | 402 | Calls the competition scorer |
 
-See also `docs/steps_2_to_6.md` (step 6) and the slide 10 presenter notes in `docs/phase2a_presenter_notes/`.
+See also `docs/annotation_to_baselines.md` (section 5, Baselines).

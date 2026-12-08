@@ -1,6 +1,6 @@
 # How the ground-truth labels were calculated
 
-This is a reference for step 3 of `docs/ARI410-510_Project_Leaderboard.pdf`, "Determine Ground Truth Labels". It explains how each conversation got its final tone label, why we chose that method, and which parts were our own design choices.
+This document explains how each conversation got its final tone label, why we chose that method, and which parts were our own design choices.
 
 Code: `src/annotation_analysis/determine_ground_truth.py`. Run it from the repository root:
 
@@ -153,12 +153,12 @@ The voting method still matters. This was checked by re-running the pipeline in 
 
 "Other label" means Frustrated for `1100995` and Help-seeking for `233771`. Participants also train on validation, so their scores could shift the same way. The voting method was settled before launch, and the labels should not change after it.
 
-## 6. What was our choice, and what was given
+## 6. What was our choice, and what is standard practice
 
 | Part | Source |
 | --- | --- |
-| Majority vote, weighted voting, and adjudication as options | The assignment PDF, step 3 |
-| "Assign weights to annotators based on experience or reliability" | The assignment PDF, step 3 |
+| Majority vote, weighted voting, and adjudication as options | Standard practice |
+| Weighting annotators by experience or reliability | Standard practice |
 | Measuring reliability as an annotator's mean pairwise Cohen's kappa | **Our design choice** |
 | Clipping negative weights, the fallback weights, and leaving ties unlabeled | **Our conventions** |
 
@@ -180,7 +180,7 @@ These alternatives would be estimated from only 30 shared conversations, so a mo
 
 ## 8. The disagreement list
 
-The assignment says to keep a list of the items annotators disagreed on. `outputs/adjudication_disagreements.csv` lists all 27 shared conversations without a unanimous label. Each row has every annotator's label and a vote summary, such as `Frustrated or complaining (3); Escalatory or requesting immediate resolution (3)`. Use it for hand adjudication, for revising the guidelines, or for error analysis.
+We keep a list of the items annotators disagreed on. `outputs/adjudication_disagreements.csv` lists all 27 shared conversations without a unanimous label. Each row has every annotator's label and a vote summary, such as `Frustrated or complaining (3); Escalatory or requesting immediate resolution (3)`. Use it for hand adjudication, for revising the guidelines, or for error analysis.
 
 The tones most often confused, counted as pairs of annotators who disagreed:
 
@@ -215,4 +215,4 @@ Code locations in `src/annotation_analysis/determine_ground_truth.py`:
 | `assign_ground_truth_by_weighted_vote` | 252 |
 | `list_items_annotators_disagreed_on` | 332 |
 
-See also `docs/steps_2_to_6.md` (step 3) and the slide 5 and 6 presenter notes in `docs/phase2a_presenter_notes/`.
+See also `docs/annotation_to_baselines.md` (section 2, Ground truth).

@@ -1,4 +1,4 @@
-# Steps 2 through 6: agreement, ground truth, distribution, competition, baselines
+# From annotations to baselines: agreement, ground truth, label distribution, competition files, baselines
 
 Record of the choices, why each one was made, and the numbers the scripts produced. Regenerate the files from the repository root with `/opt/anaconda3/bin/python`. The project `.venv` is Python 3.15 and does not have the scientific packages installed. Anaconda 3.13 does.
 
@@ -10,9 +10,9 @@ The task label is the primary Potato field `conversation_sense`. Optional `secon
 
 Seven annotators submitted 682 labels on 506 conversations. 476 conversations have one annotator. 30 were shared: 26 by all seven annotators, and 4 without `annotator_05` (82 of 100 items from that annotator). Annotator 07 labeled all 30 shared conversations and 70 conversations of their own. On the shared set, 3 conversations are unanimous and 27 are not.
 
-## Step 2. Agreement
+## 1. Agreement
 
-**Choice.** All four metrics named in the assignment, each from a library, and only on conversations with at least two labels.
+**Choice.** Four standard agreement metrics, each from a library, and only on conversations with at least two labels.
 
 | Metric | Library | What was scored |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ The highest pair is annotator 05 and annotator 06: Cohen's kappa 0.755 on 26 con
 
 `outputs/annotator_agreement_summary.csv` holds the four scores. `outputs/pairwise_annotator_agreement.csv` holds every pair. `outputs/annotator_agreement.png` is the summary bars plus the pairwise Cohen heatmap.
 
-## Step 3. Ground truth
+## 2. Ground truth
 
 A step-by-step explanation, with worked examples, is in `docs/ground_truth_method.md`.
 
@@ -65,7 +65,7 @@ A conversation with one annotator keeps that label under both methods.
 | annotator_06 | 0.466 |
 | annotator_07 | 0.445 |
 
-**Why both methods.** The assignment lists majority vote, weighted vote, and adjudication. Majority vote is the usual rule and leaves the two ties for a person to resolve. The weighted vote is what the competition files use, because a competition row needs one label and this vote assigns one to all 506 conversations.
+**Why both methods.** The usual options are majority vote, weighted vote, and adjudication. Majority vote is the simplest rule and leaves the two ties for a person to resolve. The weighted vote is what the competition files use, because a competition row needs one label and this vote assigns one to all 506 conversations.
 
 | Resolution | Majority vote | Weighted vote |
 | --- | ---: | ---: |
@@ -86,11 +86,11 @@ Annotator 07 broke both six-annotator ties: `1003675` is now Appreciative 4, Hel
 
 `outputs/ground_truth_majority_vote.csv`, `outputs/ground_truth_weighted_vote.csv`, and `outputs/annotator_reliability_weights.csv` are the tables. `outputs/ground_truth_label_distribution.png` compares the two label counts. They differ only on the two ties.
 
-## Step 4. Label distribution
+## 3. Label distribution
 
 **Choice.** Count each tone with `Series.value_counts`, and test balance with `scipy.stats.chisquare` against an equal share of each class. The classes are imbalanced when p < 0.05. The chart uses the reliability-weighted labels so every conversation is included.
 
-**Why.** Step 4 asks for the amount of data in each class and a report on balance. The chi-square test is the comparison to a balanced dataset. Majority vote, with the two ties dropped, is tested as well.
+**Why.** The amount of data in each class shows how balanced the tones are. The chi-square test is the comparison to a balanced dataset. Majority vote, with the two ties dropped, is tested as well.
 
 Weighted vote, 506 conversations. An equal share would be 101.2 conversations per tone.
 
@@ -111,7 +111,7 @@ Frustrated or complaining is about 3.8 times the smallest classes. The classes a
 
 `outputs/label_distribution.csv`, `outputs/label_balance.csv`, and `outputs/label_distribution.png`. The dashed line on the chart is the equal share.
 
-## Step 5. Competition files
+## 4. Competition files
 
 ### Ground-truth labels
 
@@ -123,7 +123,7 @@ Frustrated or complaining is about 3.8 times the smallest classes. The classes a
 
 **Choice.** A frozen split, about 60% / 20% / 20% by tone, seed 42. `competition/split_assignments.csv` lists every conversation's part (ids only, no labels). The 436 six-annotator conversations keep the part they had in the files already pushed to GitHub. The 70 conversations only annotator 07 labeled were split tone by tone with a seeded shuffle and added to that file. The test set is then stratified into Public and Private with `sklearn.model_selection.train_test_split`.
 
-**Why.** The assignment asks for a training set, a validation set, and a test set, with every class in the test set. The first seven-annotator run re-stratified everything, and 72 of its 102 test conversations had already been published, with the same labels, in the six-annotator `train.csv` and `validation.csv`. Freezing keeps every published training or validation conversation out of test. Rerunning the script with new labels never moves a conversation that is already in the file. Annotator 07's 70 new conversations have only 2 Escalatory labels, too few for `train_test_split` to stratify, so they are shuffled per tone instead. The smallest test tone has 11 conversations, 5 and 6 per leaderboard half.
+**Why.** The competition needs a training set, a validation set, and a test set, with every class in the test set. The first seven-annotator run re-stratified everything, and 72 of its 102 test conversations had already been published, with the same labels, in the six-annotator `train.csv` and `validation.csv`. Freezing keeps every published training or validation conversation out of test. Rerunning the script with new labels never moves a conversation that is already in the file. Annotator 07's 70 new conversations have only 2 Escalatory labels, too few for `train_test_split` to stratify, so they are shuffled per tone instead. The smallest test tone has 11 conversations, 5 and 6 per leaderboard half.
 
 The previous six-annotator test set is all still in test (88 conversations), plus 13 new ones. Those 88 labels, though, were in commit `a58481e` (`outputs/ground_truth_weighted_vote.csv` and `annotation_submissions/`) before those files were untracked, and that commit is on the public `origin/phase2a`. The test labels stay exposed until the repository is private and that history is removed.
 
@@ -160,7 +160,7 @@ The script is `src/competition/prepare_competition_files.py`.
 
 **Choice.** Macro-averaged F1. The scorer is `src/competition/macro_f1.py`, which calls `sklearn.metrics.f1_score` with `average="macro"`.
 
-**Why.** Step 4 found the tones are imbalanced. Frustrated or complaining is 42.9% of the 506 labeled conversations, and Appreciative or positive and Escalatory or requesting immediate resolution are 11.3% each. A chi-square test against an equal share per tone gives p < 0.001. Macro F1 is the unweighted mean of the five per-class F1 scores, so each tone counts the same. Accuracy would follow the largest tone.
+**Why.** Section 3 found the tones are imbalanced. Frustrated or complaining is 42.9% of the 506 labeled conversations, and Appreciative or positive and Escalatory or requesting immediate resolution are 11.3% each. A chi-square test against an equal share per tone gives p < 0.001. Macro F1 is the unweighted mean of the five per-class F1 scores, so each tone counts the same. Accuracy would follow the largest tone.
 
 **Numeric labels on Kaggle.** Kaggle rejected the tone names as labels. `src/competition/make_kaggle_numeric_files.py` writes copies of the files with the numbers 1 to 5 in guideline order (1 Appreciative, 2 Neutral, 3 Help-seeking, 4 Frustrated, 5 Escalatory): `competition/kaggle_upload/` for the Data tab (with `label_map.csv`) and the two Benchmarks, and `competition/private/kaggle_upload/` for the solution and perfect submission. It checks that every file scores the same as its tone-name version. The files in `competition/participant/`, `competition/private/` and `competition/submissions/` keep the tone names, because the baselines and the LLM scorer read them. Upload only the `kaggle_upload` files.
 
@@ -168,7 +168,7 @@ A label in a submission has to be a whole number from 1 to 5. On Kaggle, map the
 
 **Check.** Submitting `perfect_submission.csv` scores 1 on the public and private leaderboards. Submitting `sample_submission.csv` scores 0.118 public and 0.121 private (`competition/private/score_check.txt` records 0.1183 and 0.1205).
 
-## Step 6. Baselines
+## 5. Baselines
 
 A step-by-step explanation of the dummy and trained baselines is in `docs/baselines_method.md`.
 
@@ -178,7 +178,7 @@ All scores below are macro F1 from the competition scorer. Full-test numbers are
 
 **Choice.** Uniform random labels, `sklearn.dummy.DummyClassifier(strategy="uniform")`, seed 3. Upload `competition/submissions/dummy_baseline.csv` and mark it as a Benchmark.
 
-**Why.** The assignment says to keep whichever of the random baseline and the majority baseline scores higher. Compared on the validation set:
+**Why.** We keep whichever of the random baseline and the majority baseline scores higher. Compared on the validation set:
 
 | Dummy | How it was scored | Validation macro F1 |
 | --- | --- | ---: |
@@ -193,7 +193,7 @@ One random draw moves around on 103 validation rows. Seed 3 is the draw whose va
 
 **Choice.** Word and bigram TF-IDF on `last_customer_message` and on `conversation`, then `sklearn.linear_model.LogisticRegression`. Upload `competition/submissions/logistic_regression.csv` and mark it as a Benchmark.
 
-**Why.** The assignment asks for one simple trained model. Logistic regression on TF-IDF features runs locally on the 302 training conversations. The grid below was fit on train and scored on validation. The test labels were not used to pick the settings.
+**Why.** One simple trained model gives participants a reference point. Logistic regression on TF-IDF features runs locally on the 302 training conversations. The grid below was fit on train and scored on validation. The test labels were not used to pick the settings.
 
 | C | class_weight | Validation macro F1 |
 | ---: | --- | ---: |
@@ -244,7 +244,7 @@ On the same 50 conversations (`baselines/llm_sample_comparison.csv`):
 
 GPT-5 per-tone F1: Appreciative 0.667, Escalatory 0.526, Frustrated 0.500, Help-seeking 0.308, Neutral 0.235. It overpredicts Neutral (12 predicted, 5 actual) and Escalatory (12 predicted, 7 actual), and finds only 2 of 10 Help-seeking conversations.
 
-**Why it stays off the leaderboard.** The assignment says an LLM baseline stays off the leaderboard unless every test item is included. 50 of 101 is not.
+**Why it stays off the leaderboard.** An LLM baseline belongs on the leaderboard only if it covers every test item, and 50 of 101 does not.
 
 ## Commands
 
