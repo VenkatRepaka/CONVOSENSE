@@ -1061,6 +1061,9 @@ CSS = """
 .cs-steps li {margin:6px 0}
 .cs-quote {margin:6px 0; padding:6px 10px; border-left:3px solid #2563eb; background:rgba(37,99,235,.08);
   border-radius:6px; font-style:italic}
+/* Example sections: a faint tint and a thin left edge tell them apart without shouting. */
+.cs-ex-demo {background: rgba(37,99,235,.07) !important; border-left: 3px solid rgba(59,130,246,.55) !important}
+.cs-ex-tones {background: rgba(20,184,166,.06) !important; border-left: 3px solid rgba(45,212,191,.45) !important}
 """
 
 HERO = f"""
@@ -1130,8 +1133,10 @@ def build() -> gr.Blocks:
             with gr.Tab("Try it", id="try"):
                 # Example tables sit full width above the form, so all their columns fit without scrolling
                 # sideways. They are rendered here and wired to the inputs once those exist (below).
-                demo_box = gr.Accordion("Demo: 2 the model gets right, 3 it gets wrong", open=False)
-                examples_box = gr.Accordion("Examples from our test set: one per tone, then sarcasm", open=False)
+                demo_box = gr.Accordion("Demo: 2 the model gets right, 3 it gets wrong", open=False,
+                                        elem_classes="cs-ex-demo")
+                examples_box = gr.Accordion("Examples from our test set: one per tone, then sarcasm", open=False,
+                                            elem_classes="cs-ex-tones")
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=6):
                         last = gr.Textbox(
@@ -1174,7 +1179,8 @@ def build() -> gr.Blocks:
                             "and asking the model again: if the score for the tone drops, that word was evidence for it. "
                             "Pick another tone below to see why the model did *not* choose it.")
                 # Full width above the form, like the Try it examples, so the table needs no sideways scroll.
-                w_examples_box = gr.Accordion("Demo-tour conversations: click one, then Explain", open=False)
+                w_examples_box = gr.Accordion("Demo-tour conversations: click one, then Explain", open=False,
+                                             elem_classes="cs-ex-demo")
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=4):
                         w_last = gr.Textbox(label="Customer's last message (required)", lines=3, max_length=MAX_CHARS)
