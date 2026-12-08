@@ -1045,8 +1045,8 @@ CSS = """
 .cs-time {margin-top:10px; font-size:13px; opacity:.6}
 .cs-verdict {margin-top:12px; padding:8px 12px; border-radius:10px; font-weight:600}
 .cs-verdict b {color:inherit}
-#cs-why-btn {background:#0a84ff !important; color:#fff !important; border:none; font-weight:600}
-#cs-why-btn:hover {background:#0071e3 !important; color:#fff !important}
+#cs-why-btn, .cs-why-btn {background:#0a84ff !important; color:#fff !important; border:none; font-weight:600}
+#cs-why-btn:hover, .cs-why-btn:hover {background:#0071e3 !important; color:#fff !important}
 .cs-verdict.ok {background:#dcfce7; color:#166534}
 .cs-verdict.bad {background:#fee2e2; color:#991b1b}
 .cs-msg.cs-warn {border-left-color:#f59e0b}
@@ -1274,12 +1274,19 @@ def build() -> gr.Blocks:
                     with gr.Column(scale=5):
                         t_run = gr.Button("Run the model", variant="primary")
                         t_card = gr.HTML()
+                        t_why = gr.Button("🔍 Why this label? Explain it word by word →",
+                                          variant="secondary", elem_classes="cs-why-btn")
                         t_bars = gr.Label(label="Probability for each tone", num_top_classes=5)
                 outs = [step, t_title, t_chat, t_card, t_bars, t_notes]
                 for i, b in enumerate(btns):
                     b.click(lambda i=i: load_tour(i), None, outs, api_visibility="private")
                 t_run.click(run_tour, step, [t_card, t_bars], api_visibility="private")
                 demo.load(lambda: load_tour(0), None, outs, api_visibility="private")
+                # Open the current step on the Why this label? tab and explain it straight away.
+                t_why.click(lambda i: (TOUR[i]["last"], TOUR[i]["context"], gr.Tabs(selected="why")), step,
+                            [w_last, w_ctx, tabs], api_visibility="private").then(
+                    explain, [w_last, w_ctx], [w_state, w_out], api_visibility="private").then(
+                    lambda: PREDICTED, None, w_tone, api_visibility="private")
 
             # ---------------- Dataset explorer
             with gr.Tab("Dataset", id="data") as data_tab:
