@@ -76,7 +76,7 @@ The other tabs:
 | **How it works** | The pipeline, the five tones, how to read the confidence, and the API |
 | **Limitations** | How often each tone is caught, and the known failure patterns |
 
-A prediction takes about 0.2 seconds. One server instance is kept running, so there is normally no start-up
+A prediction takes 0.1 to 0.4 seconds on the server. One server instance is kept running, so there is normally no start-up
 wait.
 
 ### How to read the output
@@ -192,8 +192,8 @@ flowchart TD
   conversations (302 train, 103 validation, 101 test). Details are in the [dataset card](docs/dataset_card.md).
 - **Hosting:** Google Cloud Run, built from [ui_redesign/Dockerfile](ui_redesign/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
   instance always running and at most 2.
-- **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 0.5 to 0.7 seconds
-  including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
+- **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 1 second through the
+  API, including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
   load the 500 MB model. With zero instances kept running, the first visitor after an idle period would wait
   that long, so we keep one instance running (about $1 per day) for the presentation period.
 
