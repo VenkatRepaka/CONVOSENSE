@@ -1097,6 +1097,11 @@ SCROLL_TO_PREVIEW_JS = """() => {
   setTimeout(() => document.getElementById('cs-preview')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 250);
 }"""
 
+# The same for the Why this label? tab: bring the filled-in message and the Explain button into view.
+SCROLL_TO_EXPLAIN_JS = """() => {
+  setTimeout(() => document.getElementById('cs-why-form')?.scrollIntoView({behavior: 'smooth', block: 'start'}), 250);
+}"""
+
 HERO = f"""
 <div id="cs-hero">
   <h1>Customer tone classification</h1>
@@ -1217,7 +1222,7 @@ def build() -> gr.Blocks:
                 w_examples_box = gr.Accordion("Demo-tour conversations: click one, then Explain", open=False,
                                              elem_classes="cs-ex-demo")
                 with gr.Row(equal_height=False):
-                    with gr.Column(scale=4):
+                    with gr.Column(scale=4, elem_id="cs-why-form"):
                         w_last = gr.Textbox(label="Customer's last message (required)", lines=3, max_length=MAX_CHARS)
                         w_ctx = gr.Textbox(label="Earlier conversation (optional)", lines=3,
                                            placeholder="[customer] - ... | [agent] - ...")
@@ -1227,8 +1232,11 @@ def build() -> gr.Blocks:
                     with gr.Column(scale=7):
                         w_out = gr.HTML(render_explanation(None, PREDICTED))
                 with w_examples_box:
-                    gr.Examples([[t["last"], t["context"]] for t in TOUR], [w_last, w_ctx],
-                                label="Demo-tour conversations")
+                    w_ex = gr.Examples([[t["last"], t["context"]] for t in TOUR], [w_last, w_ctx],
+                                       label="Demo-tour conversations")
+                # Picking a row closes the section and scrolls to the form, ready for Explain.
+                w_ex.dataset.click(lambda: gr.Accordion(open=False), None, w_examples_box, js=SCROLL_TO_EXPLAIN_JS,
+                                   queue=False, api_visibility="private")
                 w_state = gr.State(None)
                 w_go.click(explain, [w_last, w_ctx], [w_state, w_out], api_visibility="private").then(
                     lambda: PREDICTED, None, w_tone, api_visibility="private")
