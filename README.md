@@ -350,7 +350,7 @@ runs through code on every item.
 ### Repository layout
 
 ```text
-ui/                     The system: the deployed Gradio app, its Dockerfile, pinned requirements, demo script
+ui/                     The system: the deployed Gradio app, its Dockerfile, pinned requirements
 app/                    Shared model code (convosense_tone.py), used by the system and the training script
 src/phase3/             Train the model, run the LLM baseline, compare candidates, score submissions
 src/pipeline/           Phase 1: build conversations from the raw tweets
