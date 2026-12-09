@@ -436,7 +436,8 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
 is 0.46 (on validation: 52% and 0.50). That is far better than always guessing "Frustrated" (0.12 macro F1),
 but it is not reliable enough to act on alone, and a zero-shot LLM did better on the same test set (0.54; see
 section 3). Five-way tone is hard: our seven annotators reached only moderate agreement (Krippendorff's alpha
-0.43, 57% pairwise agreement), and they disagreed on 27 of the 30 conversations they all labeled.
+0.43, 57% pairwise agreement), and they disagreed on 27 of the 30 conversations that six or seven of them
+labeled.
 
 **It over-calls "Escalatory".** The model's most common mistake on test conversations is labeling a
 Frustrated message as Escalatory: it did this for 19 of the 43 Frustrated test conversations and got only 11
