@@ -11,9 +11,6 @@
 
 ## Roshkrishna Ranjith
 
-This log covers **only my part** of the work (Roshkrishna Ranjith). It does not describe how my teammates
-used AI.
-
 **Tool:** Claude Code, Anthropic's coding assistant, in the Claude desktop app. I used it throughout my
 part of this phase.
 
