@@ -1,4 +1,4 @@
-# ConvoSense: the system
+# ConvoSense User Guide: A Web App for Reading Customer Tone in Support Conversations
 
 This folder holds the ConvoSense system: a web app (with an API) that reads a customer-support conversation
 and tells you **how the customer sounds in their last message**: appreciative, neutral, help-seeking,
