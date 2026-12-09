@@ -19,8 +19,8 @@ model you trained yourself.
 
 Run from the repository root (the model, about 500 MB, downloads on first start):
 
-    pip install -r ui_redesign/requirements.txt
-    python ui_redesign/app.py
+    pip install -r ui/requirements.txt
+    python ui/app.py
 """
 
 from __future__ import annotations

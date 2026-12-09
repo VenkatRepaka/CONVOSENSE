@@ -252,3 +252,6 @@ outputs/adjudication_disagreements.csv
 
 # Phase 3: per-conversation errors of every run (intermediate file, holds the test labels)
 outputs/phase3/test_item_errors.csv
+
+# Course assignment PDF (local only)
+ARI410-510_Project_App.pdf

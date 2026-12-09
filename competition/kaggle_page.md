@@ -107,7 +107,7 @@ The tweet text comes from the Customer Support on Twitter dataset (Kaggle user t
 
 ## Host checklist
 
-Keep this section off the public page, Discord, and the participant Data tab. The full record of choices and outputs is `docs/steps_2_to_6.md`.
+Keep this section off the public page, Discord, and the participant Data tab. The full record of choices and outputs is `docs/annotation_to_baselines.md`.
 
 Competition type: Machine Learning competition (Prediction). Visibility: Private, invitation link only. Set the end to the Phase 2b deadline on Canvas, then confirm the clock. Kaggle displays times in UTC.
 

@@ -13,8 +13,9 @@ ARI 410/510 project, Team 9 (Venkat Repaka, Vishnu, Roshkrishna Ranjith), Univer
 | **Model** and model card | https://huggingface.co/Lucifix/convosense-tone-roberta ([card in this repo](docs/model_card.md)) |
 | **Dataset** and dataset card | https://huggingface.co/datasets/Lucifix/convosense-customer-tone, all three splits with labels ([card in this repo](docs/dataset_card.md)) |
 | **Annotation guidelines** | [Customer Tone Annotation Guidelines.md](Customer%20Tone%20Annotation%20Guidelines.md) |
-| **Code** | this repository: [ui_redesign/](ui_redesign/) (the system), [app/](app/) (an earlier single-page version), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
+| **Code** | this repository: [ui/](ui/) (the system), [src/phase3/](src/phase3/) (model and evaluation), [src/](src/) (data, annotation analysis, baselines) |
 | **How the data was built** | [docs/data_pipeline.md](docs/data_pipeline.md), [docs/ground_truth_method.md](docs/ground_truth_method.md) |
+| **Agreement, split and baselines** | [docs/annotation_to_baselines.md](docs/annotation_to_baselines.md) (agreement metrics, the split and the baseline decisions, with reasons), [docs/baselines_method.md](docs/baselines_method.md) (how the three baselines were built and chosen) |
 
 **Content warning:** the conversations are real public tweets to Amazon's support account. Some contain
 profanity and angry language.
@@ -59,7 +60,8 @@ Open **https://convosense-tone-404093821594.us-central1.run.app**
 2. Optionally open **Earlier conversation** and paste the earlier turns, one after another, like
    `[customer] - My order never arrived | [agent] - Sorry! Please DM us your order number.`
    Context helps most with short replies ("ok", "thanks") and with sarcasm.
-3. Click **Classify tone**. Or first open one of the two example sections above the form and click a row.
+3. Click **Classify tone**. Or first open one of the two example sections above the form and click a row: the
+   section closes and the page scrolls to the conversation preview, just under **Classify tone**.
 
 You get a result card with the predicted tone, what that tone means, the confidence with a High / Medium /
 Low band, and the runner-up tone; a bar for each of the five tones; and, when you gave context, a box showing
@@ -69,12 +71,22 @@ The other tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| **Why this label?** | Which words and earlier turns moved the score. The app deletes one word at a time and asks the model again |
-| **Demo tour** | Five real test conversations, three the model gets right and two it gets wrong, each with the annotators' label |
-| **Dataset** | All 506 conversations by split and tone; for the test split, the model's answer next to the annotators' |
+| **Why this label?** | Which words and earlier turns moved the score. The app deletes one word at a time and asks the model again. **Explain which tone?** shows why the model did *not* pick another tone |
+| **Demo tour** | Five real test conversations, three the model gets right and two it gets wrong, each with the annotators' label. Pick a step, then **Run the model** |
+| **Dataset** | All 506 conversations by split and tone; for the test split, the model's answer next to the annotators'. Click a row to read the whole thread: replies after the classified message are dimmed, because the model does not read them |
 | **Models & leaderboard** | The model in the app, the candidate comparison, and every competition run scored on the full test set |
 | **How it works** | The pipeline, the five tones, how to read the confidence, and the API |
 | **Limitations** | How often each tone is caught, and the known failure patterns |
+
+Shortcuts between tabs:
+
+- **🔍 Why this label? Explain it word by word →**, under the result on **Try it** and on **Demo tour**, opens
+  the **Why this label?** tab with the same conversation and explains it straight away.
+- **Open in Try it**, on the **Dataset** tab after you click a row, copies that conversation into the **Try it**
+  form so you can classify it yourself.
+- On **Why this label?**, open **Demo-tour conversations** and click a row to fill the form with one of the tour
+  conversations; the page scrolls to **Explain**.
+- The **GitHub** button at the top right of every page links back to this repository.
 
 A prediction takes 0.1 to 0.4 seconds on the server. One server instance is kept running, so there is normally no start-up
 wait.
@@ -160,17 +172,14 @@ You need Python 3.11 and about 2 GB of free disk space. No API key or account is
 ```bash
 git clone https://github.com/VenkatRepaka/CONVOSENSE.git
 cd CONVOSENSE
-pip install -r ui_redesign/requirements.txt
-python ui_redesign/app.py
+pip install -r ui/requirements.txt
+python ui/app.py
 ```
 
 Then open http://127.0.0.1:7860. The first start downloads the model (about 500 MB) from the Hugging Face Hub.
 
-With Docker instead, from the repository root: `docker build -f ui_redesign/Dockerfile -t convosense-ui .` and
+With Docker instead, from the repository root: `docker build -f ui/Dockerfile -t convosense-ui .` and
 `docker run -p 7860:7860 convosense-ui`.
-
-[app/](app/) holds an earlier, single-page version of the interface (`cd app`, `pip install -r requirements.txt`,
-`python app.py`). It uses the same model and gives the same predictions.
 
 ## 3. Documentation
 
@@ -187,7 +196,7 @@ flowchart TD
     G --> H["Output: tone name, confidence bars,<br/>plain-language explanation"]
 ```
 
-- **Interface and API:** [Gradio](https://www.gradio.app/) ([ui_redesign/app.py](ui_redesign/app.py)). The web page
+- **Interface and API:** [Gradio](https://www.gradio.app/) ([ui/app.py](ui/app.py)). The web page
   and the `/predict` API run the same input checks and the same model call.
 - **Input formatting and prediction:** [app/convosense_tone.py](app/convosense_tone.py). The training script imports
   this same file, so text is prepared identically in training and in the app.
@@ -197,7 +206,7 @@ flowchart TD
   fine-tuned on our data. Details are in the [model card](docs/model_card.md).
 - **Data:** the [ConvoSense dataset](https://huggingface.co/datasets/Lucifix/convosense-customer-tone), 506 labeled
   conversations (302 train, 103 validation, 101 test). Details are in the [dataset card](docs/dataset_card.md).
-- **Hosting:** Google Cloud Run, built from [ui_redesign/Dockerfile](ui_redesign/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
+- **Hosting:** Google Cloud Run, built from [ui/Dockerfile](ui/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
   instance always running and at most 2.
 - **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 1 second through the
   API, including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
@@ -341,8 +350,8 @@ runs through code on every item.
 ### Repository layout
 
 ```text
-ui_redesign/            The system: the deployed Gradio app, its Dockerfile, pinned requirements, demo script
-app/                    Shared model code (convosense_tone.py) and the earlier single-page app
+ui/                     The system: the deployed Gradio app, its Dockerfile, pinned requirements
+app/                    Shared model code (convosense_tone.py), used by the system and the training script
 src/phase3/             Train the model, run the LLM baseline, compare candidates, score submissions
 src/pipeline/           Phase 1: build conversations from the raw tweets
 src/annotation_analysis/ Phase 2a: agreement and ground-truth labels
@@ -351,7 +360,7 @@ src/competition/        Phase 2a: build the Kaggle files
 competition/            Train / validation / test files, splits, baseline and Phase 3 submissions, list of all runs
 baselines/              Baseline scores; baselines/llm_claude/ holds the cached LLM responses
 outputs/                Agreement scores, label distributions, Phase 3 leaderboard and comparison tables
-docs/                   Dataset card, model card, data pipeline, ground-truth method, course handouts
+docs/                   Dataset card, model card, data pipeline, ground-truth method, earlier phase materials
 ```
 
 ### Reproducing the model and the comparison
@@ -427,7 +436,8 @@ To run the app with a model you trained yourself, set the `MODEL_ID` environment
 is 0.46 (on validation: 52% and 0.50). That is far better than always guessing "Frustrated" (0.12 macro F1),
 but it is not reliable enough to act on alone, and a zero-shot LLM did better on the same test set (0.54; see
 section 3). Five-way tone is hard: our seven annotators reached only moderate agreement (Krippendorff's alpha
-0.43, 57% pairwise agreement), and they disagreed on 27 of the 30 conversations they all labeled.
+0.43, 57% pairwise agreement), and they disagreed on 27 of the 30 conversations that six or seven of them
+labeled.
 
 **It over-calls "Escalatory".** The model's most common mistake on test conversations is labeling a
 Frustrated message as Escalatory: it did this for 19 of the 43 Frustrated test conversations and got only 11
