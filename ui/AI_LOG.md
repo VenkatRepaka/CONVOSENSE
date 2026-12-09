@@ -1,3 +1,5 @@
+**Project phase: App creation** &nbsp;|&nbsp; **Group 9**
+
 # Generative AI Use Statement
 
 ## Venkat Repaka
