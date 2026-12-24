@@ -102,8 +102,9 @@ Shortcuts between tabs:
   conversations; the page scrolls to **Explain**.
 - The **GitHub** button at the top right of every page links back to this repository.
 
-A prediction takes 0.1 to 0.4 seconds on the server. One server instance is kept running, so there is normally no start-up
-wait.
+A prediction takes 0.1 to 0.4 seconds on the server. The server shuts
+down when nobody is using it, so the first visit after a quiet period can take a minute or more to load; after that
+the app responds normally.
 
 ### How to read the output
 
@@ -220,12 +221,13 @@ flowchart TD
   fine-tuned on our data. Details are in the [model card](../docs/model_card.md).
 - **Data:** the [ConvoSense dataset](https://huggingface.co/datasets/Lucifix/convosense-customer-tone), 506 labeled
   conversations (302 train, 103 validation, 101 test). Details are in the [dataset card](../docs/dataset_card.md).
-- **Hosting:** Google Cloud Run, built from [ui/Dockerfile](../ui/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, one
-  instance always running and at most 2.
+- **Hosting:** Google Cloud Run, built from [ui/Dockerfile](../ui/Dockerfile): 2 vCPUs, 2 GB memory, no GPU, no
+  instance kept running when idle and at most 2.
 - **Speed:** on the deployed system one prediction takes 0.1 to 0.4 seconds (about 1 second through the
-  API, including the network round trip). Starting a new server instance takes about 40 seconds, because it has to
-  load the 500 MB model. With zero instances kept running, the first visitor after an idle period would wait
-  that long, so we keep one instance running (about $1 per day) for the presentation period.
+  API, including the network round trip). Starting a new server instance took 77 seconds when we
+  measured it, because it has to load the 500 MB model. We kept one instance running (about $1 per day) for the
+  presentations. Since then the app scales to zero to save cost, so the first visitor after an idle period waits
+  for that start.
 
 ### Results of our competition
 
